@@ -16,6 +16,7 @@ accepts a company id or user id from the browser as a source of truth (ADR-0003)
 | `/auth/confirm` | GET | Public (link from email) | Completes email confirmation, password recovery and email change. Accepts `token_hash` + `type`, or `code` (PKCE). Redirects to a same-site `next` path only |
 | `/w/[slug]/documents/contracts/[id]/download` | GET | RLS (anyone who can see the contract) | Redirects to a 60-second signed link to the signed PDF |
 | `/w/[slug]/staff/export` | GET | `staff.export` | CSV of the staff list with the page's filters (`q`, `status`, `branch`). Job and contact fields only; cells quoted and formula-neutralised; `no-store` |
+| `/apply/[token]` | GET (page) | Public, no account | A job opening's application page (only while open). Applications go through the `applyForJob` action |
 | `/w/[slug]/staff/[id]/documents/[docId]` | GET | RLS (private-details access for that staff member, or the staff member) | Redirects to a 60-second signed download link created with the viewer's own session; 404 otherwise |
 
 ## 2. Server Actions
@@ -57,6 +58,14 @@ with zod and write with the user's Supabase client, so RLS applies.
 | documents | `saveJobDescription`, `setJobDescriptionArchived`, `assignJobDescription` | `job_descriptions.manage` + plan feature `job_descriptions` | Saving changed text publishes a new version |
 | documents | `acknowledgeJobDescription` | the staff member | Current version of their own job description |
 | access | `saveRole`, `setRolePermissions`, `deleteRole` | `roles.manage` | Every plan; Owner is the only built-in role |
+| staff-setup | `saveSetupTemplate`, `setSetupTemplateArchived`, `startSetup`, `addSetupItem`, `setSetupItemStatus`, `cancelSetup` | `staff.manage` + plan feature `advanced_onboarding` | |
+| staff-setup | `completeMySetupItem`, `prepareSetupUpload`, `submitSetupDocument` | the staff member | Own items only; documents only when requested |
+| forms | `saveForm`, `setFormArchived`, `assignForm`, `reviewForm`, `cancelAssignment` | `staff.manage` + `advanced_onboarding` | Approving linked private answers needs `staff.sensitive` |
+| forms | `submitForm` | the staff member | Answers checked against the questions they were sent |
+| recruitment | `saveOpening`, `setOpeningStatus`, `addApplicant`, `prepareManualCvUpload`, `moveApplicant`, `rateApplicant`, `addApplicantNote`, `deleteApplicant`, `scheduleInterview`, `cancelInterview` | `recruitment.manage` + plan feature `recruitment` | Deleting removes the CV too; hired applicants can't be deleted |
+| recruitment | `recordFeedback` | a named interviewer (or `recruitment.manage`) | Checked by the database |
+| recruitment | `hireApplicant` | `recruitment.manage` + `staff.manage` | Creates the staff record; redirects to it |
+| recruitment (public) | `prepareApplicationCv`, `applyForJob` | none (public link) | Rate-limited (`cv-upload:ip`, `apply:ip`, `apply:email`), consent and honeypot; calls `src/lib/applications` |
 
 ## 3. Database RPC functions (`public` schema)
 
@@ -69,6 +78,11 @@ with zod and write with the user's Supabase client, so RLS applies.
 | `workspace_context(p_slug) → jsonb` | authenticated | INVOKER (RLS) | Company, membership, roles, permissions, plan, features; `null` for non-members |
 | `workspace_member_directory(p_company) → table` | authenticated | DEFINER | Members with emails; requires `members.view` |
 | `rate_limit_hit(p_key, p_limit, p_window_seconds) → (allowed, remaining, reset_at)` | service role only | DEFINER | Fixed-window counter |
+| `start_staff_setup`, `set_setup_item_status`, `complete_my_setup_item`, `submit_setup_document`, `cancel_staff_setup` | authenticated | DEFINER | New staff setup (checks permissions and ownership) |
+| `assign_form`, `submit_form_response`, `review_form_response`, `cancel_form_assignment` | authenticated | DEFINER | Forms |
+| `public_job_opening(p_token)`, `submit_application(...)` | service role only | DEFINER | Public job applications, via `src/lib/applications` |
+| `schedule_interview`, `record_interview_feedback`, `cancel_interview`, `hire_applicant` | authenticated | DEFINER | Hiring |
+| `app.send_due_reminders() → int` | service role / `pg_cron` | DEFINER | Writes due reminders into `notifications`, once each |
 
 Errors raised for users use stable keys (`slug_taken`, `slug_reserved`, `invitation_invalid`,
 `invitation_email_mismatch`, `email_not_confirmed`, `plan_limit_exceeded:<feature>:<limit>`) that

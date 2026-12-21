@@ -5,6 +5,13 @@ All notable changes to WOHKAH are documented here. The format follows
 
 ## [Unreleased]
 
+### Reminders (Phase 3, 2026-12-21)
+
+#### Added
+- Hourly in-app reminders: new staff setup items and forms due tomorrow or overdue, answers waiting
+  for review for two days, interviews tomorrow, and job openings closing tomorrow. Each reminder is
+  sent once. Email reminders follow once email is set up.
+
 ### Hiring (Phase 3, 2026-12-21)
 
 #### Added

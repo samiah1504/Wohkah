@@ -44,3 +44,10 @@ vendor and use Supabase's built-in tools.
 - **Inngest:** managed retries and dashboards, but an extra vendor. Rejected by the product owner.
 - **Trigger.dev:** similar trade-off to Inngest.
 - **Vercel Cron alone:** no queue, retries or durability. Not enough.
+
+## Note (2026-12-21): Phase 3 reminders before the worker exists
+Phase 3 needed reminders before the queue and worker are built (Phase 10). As an interim step,
+`app.send_due_reminders()` runs hourly with `pg_cron` and writes in-app notifications directly. It is
+idempotent (each reminder has a dedupe key with the day or event it is about), so it meets the
+"no duplicates" rule. It sends no email: when the worker arrives it will email notifications that have
+no `emailed_at`, and the reminder rules can move into queue handlers without changing what users see.

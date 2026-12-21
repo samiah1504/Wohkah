@@ -9,7 +9,7 @@ reported (master prompt, PART 13). Status key: ✅ Completed · 🟡 Partially c
 | 0 | Project audit and architecture | ✅ Completed and approved |
 | 1 | Foundation and multi-tenancy (plus the entitlements foundation) | ✅ Acceptance criteria met ([report](docs/PHASE_1_REPORT.md)); follow-ups listed there |
 | 2 | Employee management | ⬜ |
-| 3 | Recruitment, onboarding, contracts, job descriptions | ⬜ |
+| 3 | Recruitment, onboarding, contracts, job descriptions | ✅ Built ([contracts report](docs/PHASE_3_CONTRACTS_REPORT.md), [report](docs/PHASE_3_REPORT.md)); legal review of signing and email setup outstanding |
 | 4 | GPS attendance and shift scheduling | ⬜ |
 | 5 | Payroll and leave | ⬜ |
 | 6 | Tasks, messaging, meetings | ⬜ |
@@ -91,7 +91,11 @@ no cross-tenant leaks, history preserved, no hard deletes.
 **Status: contracts, signing, policy acknowledgements and job descriptions built (2026-11-15).** See
 `docs/PHASE_3_CONTRACTS_REPORT.md`. Decisions: templates written in WOHKAH's editor with starter
 templates; contracts signed by both the staff member and the business; email code confirmation.
-Recruitment, new-staff checklists and the form builder are still to do.
+
+**2026-12-21:** new staff setup (checklists, document requests), forms (builder with starter forms,
+manager approval before anything is saved to a record), hiring (Growth plan and above: job openings
+with a public application link, CVs, stages, interviews and feedback, hire into staff) and reminders
+are built. See `docs/PHASE_3_REPORT.md`.
 
 Vacancies, applicants and stages, interviews and feedback, conversion of a candidate to an employee,
 invitation acceptance, onboarding templates and checklists, a form builder with responses, required

@@ -77,7 +77,7 @@ test("a job opening is shared, someone applies with a CV, and the owner hires th
   await applicant.goto(new URL(link).pathname);
   await applicant.waitForLoadState("networkidle");
   await expect(applicant.getByRole("heading", { name: "Shop assistant" })).toBeVisible();
-  await expect(applicant.getByText("Ngozi Stores Ltd")).toBeVisible();
+  await expect(applicant.getByText("Ngozi Stores Ltd", { exact: true })).toBeVisible();
   issues.push(...(await languageIssues(applicant)));
   await applicant.getByLabel("First name").fill("Emeka");
   await applicant.getByLabel("Last name").fill("Hire");
