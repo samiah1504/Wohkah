@@ -52,6 +52,17 @@ export function userMessageFor(
   }
 
   const known: Record<string, string> = {
+    applicant_already_hired: "This applicant has already been hired.",
+    applicant_closed:
+      "This applicant is no longer in progress. Move them back to a stage before arranging an interview.",
+    interviewer_not_found:
+      "One of the interviewers isn't an active member of your business any more.",
+    interview_cancelled: "This interview was cancelled.",
+    "access to this applicant": "You don't have access to this applicant.",
+    "Use Hire to hire": "Use the Hire button to hire an applicant.",
+    applicants_one_per_email: "Someone with this email address has already applied for this job.",
+    "feature_not_in_plan:recruitment":
+      "Hiring is available on the Growth plan and above. Upgrade from Settings → Subscription.",
     form_not_found: "That form isn't available any more.",
     form_empty: "Add at least one question to the form before sending it.",
     form_not_open: "This form isn't open for answers.",

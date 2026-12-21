@@ -153,6 +153,7 @@ const MATRIX = {
   staff_performance: growthUp,
   meeting_minutes: growthUp,
   advanced_lifecycle: growthUp,
+  recruitment: growthUp,
   // Business
   advanced_analytics: businessOnly,
   advanced_reporting: businessOnly,
@@ -209,6 +210,7 @@ export const FEATURE_INFO: Record<
     label: "Advanced staff management (promotions, transfers, exits)",
     available: false,
   },
+  recruitment: { label: "Hiring: job openings, applicants and interviews", available: true },
   advanced_analytics: { label: "Advanced business reports and analytics", available: false },
   advanced_reporting: { label: "Custom reports", available: false },
   advanced_approval_workflows: { label: "Advanced approval workflows", available: false },
@@ -246,8 +248,13 @@ export const COMPARISON: { title: string; rows: ComparisonRow[] }[] = [
     ],
   },
   {
-    title: "New staff setup and contracts",
-    rows: [f("advanced_onboarding"), f("digital_contracts"), f("job_descriptions")],
+    title: "Hiring, new staff setup and contracts",
+    rows: [
+      f("recruitment"),
+      f("advanced_onboarding"),
+      f("digital_contracts"),
+      f("job_descriptions"),
+    ],
   },
   {
     title: "Attendance and work locations",

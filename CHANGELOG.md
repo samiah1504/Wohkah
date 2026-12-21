@@ -5,6 +5,27 @@ All notable changes to WOHKAH are documented here. The format follows
 
 ## [Unreleased]
 
+### Hiring (Phase 3, 2026-12-21)
+
+#### Added
+- Hiring (Growth plan and above), under People → Hiring: job openings with type of work, branch,
+  location, pay, closing date and description. Drafts, open and closed.
+- Each open job has a private application link to share. People apply on their phone without an
+  account, with an optional CV (PDF, Word or photo, up to 5 MB) and a short message, and must agree
+  to the business keeping their application. One application per email address per job.
+- Managers can also add applicants by hand, with a CV.
+- Applicant stages (New, Shortlisted, Interview, Offer made, Not selected, Withdrew), a 5-star
+  rating, notes and a full history. New applications notify people who manage hiring.
+- Interviews with date, time, place and interviewers. Interviewers are notified, see only the people
+  they interview, and record a recommendation, score and notes.
+- Hire: adds the applicant to staff with their contact details and job title, then offers new staff
+  setup and an invitation to the staff portal.
+- Delete an applicant with their CV and history when they ask.
+- New permission "Manage hiring" (Owner by default).
+
+#### Fixed
+- Form answers didn't show on the review page (server error) because the answers came back as a list.
+
 ### Forms (Phase 3, 2026-12-21)
 
 #### Added

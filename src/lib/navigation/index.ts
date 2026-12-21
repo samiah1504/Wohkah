@@ -221,6 +221,16 @@ export function navigationFor(ctx: NavContext): NavSection[] {
     ),
     item(
       {
+        key: "hiring",
+        label: "Hiring",
+        description: "Job openings, applicants, interviews and hiring.",
+        href: `${base}/hiring`,
+        group: "Staff",
+      },
+      { allowed: can("recruitment.manage") },
+    ),
+    item(
+      {
         key: "new-staff",
         label: "New staff setup",
         description:

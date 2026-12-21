@@ -34,6 +34,124 @@ export type Database = {
         };
         Relationships: [];
       };
+      applicant_events: {
+        Row: {
+          actor_user_id: string | null;
+          applicant_id: string;
+          company_id: string;
+          created_at: string;
+          details: NonNullable<Json>;
+          event: string;
+          id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_user_id?: string | null;
+          applicant_id: string;
+          company_id: string;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          event: string;
+          id?: never;
+        };
+        Update: {
+          actor_user_id?: string | null;
+          applicant_id?: string;
+          company_id?: string;
+          created_at?: string;
+          details?: NonNullable<Json>;
+          event?: string;
+          id?: never;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "applicant_events_company_id_applicant_id_fkey";
+            columns: ["company_id", "applicant_id"];
+            isOneToOne: false;
+            referencedRelation: "applicants";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      applicants: {
+        Row: {
+          company_id: string;
+          consent_at: string | null;
+          cover_letter: string | null;
+          created_at: string;
+          created_by: string | null;
+          cv_name: string | null;
+          cv_path: string | null;
+          email: string | null;
+          employee_id: string | null;
+          first_name: string;
+          id: string;
+          last_name: string;
+          opening_id: string;
+          phone: string | null;
+          rating: number | null;
+          source: string;
+          stage: Database["public"]["Enums"]["applicant_stage"];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          consent_at?: string | null;
+          cover_letter?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          cv_name?: string | null;
+          cv_path?: string | null;
+          email?: string | null;
+          employee_id?: string | null;
+          first_name: string;
+          id?: string;
+          last_name: string;
+          opening_id: string;
+          phone?: string | null;
+          rating?: number | null;
+          source: string;
+          stage?: Database["public"]["Enums"]["applicant_stage"];
+          updated_at?: string;
+        };
+        Update: {
+          company_id?: string;
+          consent_at?: string | null;
+          cover_letter?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          cv_name?: string | null;
+          cv_path?: string | null;
+          email?: string | null;
+          employee_id?: string | null;
+          first_name?: string;
+          id?: string;
+          last_name?: string;
+          opening_id?: string;
+          phone?: string | null;
+          rating?: number | null;
+          source?: string;
+          stage?: Database["public"]["Enums"]["applicant_stage"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "applicants_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "applicants_company_id_opening_id_fkey";
+            columns: ["company_id", "opening_id"];
+            isOneToOne: false;
+            referencedRelation: "job_openings";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -1332,6 +1450,116 @@ export type Database = {
           },
         ];
       };
+      interview_feedback: {
+        Row: {
+          applicant_id: string;
+          company_id: string;
+          created_at: string;
+          id: string;
+          interview_id: string;
+          member_id: string;
+          notes: string | null;
+          rating: number | null;
+          recommendation: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          applicant_id: string;
+          company_id: string;
+          created_at?: string;
+          id?: string;
+          interview_id: string;
+          member_id: string;
+          notes?: string | null;
+          rating?: number | null;
+          recommendation: string;
+          updated_at?: string;
+        };
+        Update: {
+          applicant_id?: string;
+          company_id?: string;
+          created_at?: string;
+          id?: string;
+          interview_id?: string;
+          member_id?: string;
+          notes?: string | null;
+          rating?: number | null;
+          recommendation?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "interview_feedback_company_id_applicant_id_fkey";
+            columns: ["company_id", "applicant_id"];
+            isOneToOne: false;
+            referencedRelation: "applicants";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "interview_feedback_company_id_interview_id_fkey";
+            columns: ["company_id", "interview_id"];
+            isOneToOne: false;
+            referencedRelation: "interviews";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "interview_feedback_company_id_member_id_fkey";
+            columns: ["company_id", "member_id"];
+            isOneToOne: false;
+            referencedRelation: "company_members";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      interviews: {
+        Row: {
+          applicant_id: string;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          duration_minutes: number;
+          id: string;
+          interviewer_member_ids: string[];
+          location: string | null;
+          scheduled_at: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          applicant_id: string;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_minutes?: number;
+          id?: string;
+          interviewer_member_ids?: string[];
+          location?: string | null;
+          scheduled_at: string;
+          status?: string;
+        };
+        Update: {
+          applicant_id?: string;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          duration_minutes?: number;
+          id?: string;
+          interviewer_member_ids?: string[];
+          location?: string | null;
+          scheduled_at?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "interviews_company_id_applicant_id_fkey";
+            columns: ["company_id", "applicant_id"];
+            isOneToOne: false;
+            referencedRelation: "applicants";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
       job_description_acknowledgements: {
         Row: {
           acknowledged_at: string;
@@ -1452,6 +1680,79 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "job_descriptions_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      job_openings: {
+        Row: {
+          ask_cover_letter: boolean;
+          branch_id: string | null;
+          closing_date: string | null;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          employment_type: Database["public"]["Enums"]["employment_type"];
+          id: string;
+          location: string | null;
+          opened_at: string | null;
+          public_token: string;
+          salary_text: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          ask_cover_letter?: boolean;
+          branch_id?: string | null;
+          closing_date?: string | null;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          employment_type?: Database["public"]["Enums"]["employment_type"];
+          id?: string;
+          location?: string | null;
+          opened_at?: string | null;
+          public_token?: string;
+          salary_text?: string | null;
+          status?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          ask_cover_letter?: boolean;
+          branch_id?: string | null;
+          closing_date?: string | null;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          employment_type?: Database["public"]["Enums"]["employment_type"];
+          id?: string;
+          location?: string | null;
+          opened_at?: string | null;
+          public_token?: string;
+          salary_text?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "job_openings_company_id_branch_id_fkey";
+            columns: ["company_id", "branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "job_openings_company_id_fkey";
             columns: ["company_id"];
             isOneToOne: false;
             referencedRelation: "companies";
@@ -2602,6 +2903,7 @@ export type Database = {
       };
       cancel_contract: { Args: { p_contract: string; p_reason?: string }; Returns: undefined };
       cancel_form_assignment: { Args: { p_assignment: string }; Returns: undefined };
+      cancel_interview: { Args: { p_interview: string }; Returns: undefined };
       cancel_scheduled_change: { Args: { p_company: string }; Returns: undefined };
       cancel_staff_setup: { Args: { p_setup: string }; Returns: undefined };
       change_to_lower_plan: { Args: { p_company: string; p_plan_code: string }; Returns: string };
@@ -2628,6 +2930,10 @@ export type Database = {
         };
         Returns: string;
       };
+      hire_applicant: {
+        Args: { p_applicant: string; p_job_title: string; p_start_date: string };
+        Returns: string;
+      };
       invitation_preview: {
         Args: { p_token: string };
         Returns: {
@@ -2638,6 +2944,21 @@ export type Database = {
         }[];
       };
       is_slug_available: { Args: { p_slug: string }; Returns: boolean };
+      public_job_opening: {
+        Args: { p_token: string };
+        Returns: {
+          ask_cover_letter: boolean;
+          closing_date: string;
+          company_id: string;
+          company_name: string;
+          description: string;
+          employment_type: Database["public"]["Enums"]["employment_type"];
+          id: string;
+          location: string;
+          salary_text: string;
+          title: string;
+        }[];
+      };
       rate_limit_hit: {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: {
@@ -2665,11 +2986,25 @@ export type Database = {
         Returns: Json;
       };
       record_contract_view: { Args: { p_contract: string }; Returns: undefined };
+      record_interview_feedback: {
+        Args: { p_interview: string; p_notes: string; p_rating: number; p_recommendation: string };
+        Returns: undefined;
+      };
       refresh_subscription: { Args: { p_company: string }; Returns: undefined };
       refresh_workspace_subscription: { Args: { p_slug: string }; Returns: undefined };
       review_form_response: {
         Args: { p_approve: boolean; p_assignment: string; p_note?: string };
         Returns: undefined;
+      };
+      schedule_interview: {
+        Args: {
+          p_applicant: string;
+          p_at: string;
+          p_duration: number;
+          p_interviewers: string[];
+          p_location: string;
+        };
+        Returns: string;
       };
       select_active_staff: {
         Args: { p_company: string; p_for_plan_code?: string; p_keep: string[] };
@@ -2693,6 +3028,19 @@ export type Database = {
         Returns: string;
       };
       start_trial: { Args: { p_company: string; p_plan_code: string }; Returns: string };
+      submit_application: {
+        Args: {
+          p_cover_letter: string;
+          p_cv_name: string;
+          p_cv_path: string;
+          p_email: string;
+          p_first_name: string;
+          p_last_name: string;
+          p_phone: string;
+          p_token: string;
+        };
+        Returns: string;
+      };
       submit_form_response: { Args: { p_answers: Json; p_assignment: string }; Returns: undefined };
       submit_setup_document: { Args: { p_document: string; p_item: string }; Returns: undefined };
       subscription_overview: { Args: { p_company: string }; Returns: Json };
@@ -2728,6 +3076,8 @@ export type Database = {
       };
     };
     Enums: {
+      applicant_stage:
+        "new" | "screening" | "interview" | "offer" | "hired" | "rejected" | "withdrawn";
       billing_interval: "monthly" | "annual";
       company_status: "active" | "suspended" | "closed";
       contract_kind: "contract" | "policy";
@@ -2872,6 +3222,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      applicant_stage: ["new", "screening", "interview", "offer", "hired", "rejected", "withdrawn"],
       billing_interval: ["monthly", "annual"],
       company_status: ["active", "suspended", "closed"],
       contract_kind: ["contract", "policy"],

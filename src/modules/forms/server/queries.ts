@@ -119,6 +119,8 @@ export async function staffAssignments(
 }
 
 /** One assignment with its fields and, if the viewer may see them, the answers. */
+type Response = { answers: Record<string, Answer>; updated_at: string };
+
 export async function getAssignment(ctx: TenantContext, id: string) {
   if (!UUID.test(id)) return null;
   const supabase = await createClient();
@@ -134,13 +136,15 @@ export async function getAssignment(ctx: TenantContext, id: string) {
   if (!data) return null;
   const { form_responses, fields, ...a } = data as unknown as AssignmentRow & {
     fields: SnapshotField[];
-    form_responses: { answers: Record<string, Answer>; updated_at: string } | null;
+    form_responses: Response | Response[] | null;
   };
+  // PostgREST returns a list here (the link is a composite key), possibly empty.
+  const response = Array.isArray(form_responses) ? form_responses[0] : form_responses;
   return {
     ...a,
     fields,
     // null when RLS hides the answers from this viewer.
-    answers: form_responses ? form_responses.answers : null,
+    answers: response ? response.answers : null,
   };
 }
 

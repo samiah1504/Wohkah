@@ -15,6 +15,8 @@ const ADMIN_CLIENT_ALLOWED = [
   "src/lib/payments/**",
   // Records electronic signatures and signed documents (service role only; see SECURITY.md).
   "src/lib/signing/**",
+  // Public job applications from people without an account (service role only; see SECURITY.md).
+  "src/lib/applications/**",
 ];
 
 const ADMIN_IMPORT = {

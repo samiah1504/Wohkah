@@ -73,6 +73,30 @@ data-subject request workflow (Phase 7), breach runbook (Phase 11).
 
 No marketing or in-app text claims these signatures are legally binding; that waits for review by a Nigerian lawyer (ADR-0007). Starter templates say they are not legal advice.
 
+### New staff setup, forms and hiring (Phase 3, 2026-12-21)
+
+| Control | Where | Proven by |
+|---|---|---|
+| Staff never change their own record: form answers are stored separately and copied in only when a manager approves; private targets need `staff.sensitive` | `review_form_response`, `form_responses` RLS | `tests/db/forms.test.ts` |
+| Staff can upload a document only when a setup item asks for one | `app.has_open_document_request`, storage policy `staff_documents_insert_requested` | `tests/db/staff-setup.test.ts` |
+| Hiring is a Growth plan feature and needs `recruitment.manage` (Owner by default, sensitive) | RLS, `app.company_has_feature(..,'recruitment')` | `tests/db/recruitment.test.ts` |
+| Interviewers see only the applicants they interview, can't move them along, and see only their own feedback | `app.is_interviewer`, `app.can_see_applicant` | `recruitment.test.ts` |
+| Hiring creates a staff record only through `hire_applicant`, which also needs `staff.manage` for the branch and respects staff limits | `hire_applicant`, stage trigger | `recruitment.test.ts` |
+| CVs are in a private bucket (`applicant-cvs`, 5 MB, PDF/Word/JPG/PNG), under `{company}/{opening}/`, opened through 5-minute signed links | storage policies, `getApplicant` | `recruitment.test.ts` (storage, in CI), e2e `hiring.spec.ts` |
+| Applicants' details can be deleted on request (row, history and CV); hired applicants stay linked to their staff record | `applicants_delete` policy, `deleteApplicant` | `recruitment.test.ts` |
+
+**Public job applications (service-role allow-list entry `src/lib/applications/**`).** People applying
+for a job have no account, so `public_job_opening` and `submit_application` are executable by the
+service role only, and `src/lib/applications` is the only code that calls them. It can do exactly
+three things: read the opening behind one 64-character random link (only while it is open, before its
+closing date, and on a plan with hiring), create a one-time signed upload URL for one CV inside that
+opening's folder, and record one application. `submit_application` re-checks the link, that the CV
+path is inside the opening's folder and exists, and one application per email address per opening.
+Server Actions in `src/modules/recruitment/server/apply.ts` rate-limit every call first
+(`cv-upload:ip` 15/hour, `apply:ip` 10/hour, `apply:email` 5/day), require consent, and include a
+honeypot field. Known limitation: a CV uploaded without the form being sent stays in storage
+unreferenced; a cleanup job is planned with the reminders work.
+
 ## 1. Threat model (top concerns)
 
 | Threat | Control |

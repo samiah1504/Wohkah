@@ -28,6 +28,7 @@ export const PERMISSIONS = [
   "contracts.sign",
   "job_descriptions.manage",
   "salaries.view",
+  "recruitment.manage",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

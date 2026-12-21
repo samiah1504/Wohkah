@@ -70,7 +70,9 @@ export default function StaffProfilePage(props: PageProps<"/w/[slug]/staff/[id]"
               ? "Changes saved."
               : sp.started === "1"
                 ? "Setup started. They see their part of the checklist in the staff portal."
-                : null;
+                : sp.hired === "1"
+                  ? `${staff.full_name} is now on your staff. Next, start their new staff setup and invite them to the staff portal.`
+                  : null;
 
         return (
           <div className="grid gap-6">

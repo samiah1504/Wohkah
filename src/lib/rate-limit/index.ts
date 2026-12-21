@@ -14,6 +14,10 @@ export const RATE_LIMITS = {
   inviteByUser: { name: "invite:user", limit: 30, windowSeconds: 3600 },
   createCompanyByUser: { name: "company:user", limit: 5, windowSeconds: 86400 },
   signingCodeByUser: { name: "signing-code:user", limit: 5, windowSeconds: 900 },
+  // Public job applications (no account): uploads and submissions per visitor and per email address.
+  cvUploadByIp: { name: "cv-upload:ip", limit: 15, windowSeconds: 3600 },
+  applyByIp: { name: "apply:ip", limit: 10, windowSeconds: 3600 },
+  applyByEmail: { name: "apply:email", limit: 5, windowSeconds: 86400 },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitResult = { allowed: boolean; retryAfterSeconds: number };

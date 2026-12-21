@@ -111,6 +111,14 @@ export const MORE_FEATURES: MarketingFeature[] = [
     phase: 3,
   },
   {
+    key: "hiring",
+    title: "Hiring",
+    summary: "Post job openings, collect applications with CVs, interview and hire (Growth plan).",
+    points: [],
+    available: true,
+    phase: 3,
+  },
+  {
     key: "documents",
     title: "Staff documents",
     summary: "Contracts, certificates and policies stored securely.",
@@ -158,6 +166,8 @@ export const AVAILABLE_NOW = [
   "Set up branches and public holidays",
   "Keep staff records with private details, documents and history",
   "Send contracts from your templates, signed online, and job descriptions staff confirm",
+  "Set up new staff with checklists and forms they fill in from the staff portal",
+  "Post job openings, collect applications and hire (Growth plan)",
   "Invite managers and staff, with roles that control what each person can see",
   "A record of every change made in your business account",
   "Two-step sign-in for extra security",
