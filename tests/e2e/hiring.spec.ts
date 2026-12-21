@@ -50,12 +50,17 @@ test("a job opening is shared, someone applies with a CV, and the owner hires th
   // On Starter, hiring shows what's needed.
   await setPlanFor(slug, "starter");
   await ready(page, `/w/${slug}/hiring`);
-  await expect(page.getByText(/Upgrade to Growth/).first()).toBeVisible();
+  await expect(
+    page
+      .getByText(/Upgrade to Growth/)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
 
   // Growth: post a job opening.
   await setPlanFor(slug, "growth");
   await ready(page, `/w/${slug}/hiring`);
-  await expect(page.getByText("No job openings yet")).toBeVisible();
+  await expect(page.getByText("No job openings yet").filter({ visible: true })).toBeVisible();
   await page.getByRole("link", { name: "New job opening" }).click();
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Job title").fill("Shop assistant");
@@ -63,7 +68,7 @@ test("a job opening is shared, someone applies with a CV, and the owner hires th
   await page.getByLabel("Pay (optional)").fill("₦120,000 a month");
   await page.getByLabel("About the job").fill("Serve customers and keep the shelves stocked.");
   await page.getByRole("button", { name: "Save job opening" }).click();
-  await expect(page.getByText("Job opening saved.")).toBeVisible();
+  await expect(page.getByText("Job opening saved.").filter({ visible: true })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Start taking applications" }).click();
   await expectToast(page, "Taking applications. Share the link.");
@@ -110,11 +115,11 @@ test("a job opening is shared, someone applies with a CV, and the owner hires th
   await page.waitForLoadState("networkidle");
   await page.getByRole("link", { name: /Emeka Hire/ }).click();
   await page.waitForLoadState("networkidle");
-  await expect(page.getByText("I enjoy helping people.")).toBeVisible();
+  await expect(page.getByText("I enjoy helping people.").filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Download CV/ })).toBeVisible();
-  await expect(page.getByText("+234 803 555 1234")).toBeVisible();
+  await expect(page.getByRole("link", { name: "+234 803 555 1234" })).toBeVisible();
   await page.getByRole("button", { name: "4 out of 5" }).click();
-  await expect(page.getByText("Rated 4 out of 5")).toBeVisible();
+  await expect(page.getByText("Rated 4 out of 5").filter({ visible: true })).toBeVisible();
   await page.getByRole("button", { name: "Shortlisted" }).click();
   await expectToast(page, "Moved to Shortlisted.");
 
@@ -127,13 +132,13 @@ test("a job opening is shared, someone applies with a CV, and the owner hires th
   await dialog.getByRole("checkbox", { name: "Hiring Owner" }).check();
   await dialog.getByRole("button", { name: "Arrange interview" }).click();
   await expectToast(page, "Interview arranged. Interviewers have been told.");
-  await expect(page.getByText("Our Ikeja shop")).toBeVisible();
+  await expect(page.getByText("Our Ikeja shop").filter({ visible: true })).toBeVisible();
   await page.getByRole("button", { name: "Give feedback" }).click();
   await page.getByRole("dialog").getByLabel("Hire", { exact: true }).check();
   await page.getByRole("dialog").getByLabel("Notes (optional)").fill("Friendly and punctual.");
   await page.getByRole("dialog").getByRole("button", { name: "Save feedback" }).click();
   await expectToast(page, "Feedback saved.");
-  await expect(page.getByText("Friendly and punctual.")).toBeVisible();
+  await expect(page.getByText("Friendly and punctual.").filter({ visible: true })).toBeVisible();
   await capture(page, "hiring-applicant");
   issues.push(...(await languageIssues(page)));
 
@@ -146,13 +151,15 @@ test("a job opening is shared, someone applies with a CV, and the owner hires th
   // Hire: they become staff.
   await page.getByRole("button", { name: "Hire", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Hire and add to staff" }).click();
-  await expect(page.getByText(/Emeka Hire is now on your staff/)).toBeVisible();
-  await expect(page.getByText("Shop assistant").first()).toBeVisible();
+  await expect(
+    page.getByText(/Emeka Hire is now on your staff/).filter({ visible: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Shop assistant").filter({ visible: true }).first()).toBeVisible();
   issues.push(...(await languageIssues(page)));
 
   // The opening counts them as hired.
   await ready(page, `/w/${slug}/hiring`);
-  await expect(page.getByText("Hired: 1")).toBeVisible();
+  await expect(page.getByText("Hired: 1").filter({ visible: true })).toBeVisible();
 
   // Closing applications stops the link.
   await page.getByRole("link", { name: /Shop assistant/ }).click();
