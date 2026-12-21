@@ -70,7 +70,7 @@ a honeypot.
 | Database and RLS (local Postgres) | 145 passed, 2 skipped (storage checks run in CI) |
 | Database and RLS (CI, real Supabase Postgres) | Passed |
 | Typecheck, lint, production build | Passed |
-| End-to-end (CI): `new-staff.spec.ts`, `forms.spec.ts`, `hiring.spec.ts` and the existing suites | See §8 |
+| End-to-end (CI): `new-staff.spec.ts`, `forms.spec.ts`, `hiring.spec.ts` and the existing suites | All passed |
 
 New: `tests/db/staff-setup.test.ts`, `forms.test.ts`, `recruitment.test.ts`, `reminders.test.ts`;
 `tests/unit/forms.test.ts`, `recruitment.test.ts`; e2e `new-staff.spec.ts`, `forms.spec.ts`,
@@ -98,7 +98,9 @@ New: `tests/db/staff-setup.test.ts`, `forms.test.ts`, `recruitment.test.ts`, `re
 
 ## 8. CI
 
-Run on the final commit: see the CHANGELOG entry and the summary in the hand-off message.
+GitHub Actions run 50788717438 (workflow_dispatch): typecheck, lint, unit, build, database security
+tests on real Supabase Postgres, and the full end-to-end suite all passed. Fixes made on the way
+(§6, plus test locators for text that appears twice) are in the branch history.
 
 ## 9. Recommended next step
 
