@@ -175,7 +175,7 @@ export async function myInterviews(ctx: TenantContext) {
   const { data, error } = await supabase
     .from("interviews")
     .select(
-      "id, scheduled_at, duration_minutes, location, status, applicant:applicants(id, first_name, last_name, opening:job_openings(title))",
+      "id, scheduled_at, duration_minutes, location, status, applicant:applicants(id, first_name, last_name, stage, opening:job_openings(title))",
     )
     .eq("company_id", ctx.company.id)
     .contains("interviewer_member_ids", [ctx.memberId])
@@ -188,6 +188,7 @@ export async function myInterviews(ctx: TenantContext) {
       id: string;
       first_name: string;
       last_name: string;
+      stage: ApplicantStage;
       opening: { title: string } | null;
     },
   }));

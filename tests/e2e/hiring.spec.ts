@@ -162,7 +162,7 @@ test("a job opening is shared, someone applies with a CV, and the owner hires th
   await expect(page.getByText("Hired: 1").filter({ visible: true })).toBeVisible();
 
   // Closing applications stops the link.
-  await page.getByRole("link", { name: /Shop assistant/ }).click();
+  await page.getByRole("link", { name: /^Shop assistant/ }).click();
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Close applications" }).click();
   await page.getByRole("button", { name: "Confirm" }).click();

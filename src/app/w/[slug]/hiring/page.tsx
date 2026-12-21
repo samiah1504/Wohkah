@@ -31,7 +31,9 @@ export default function HiringPage(props: PageProps<"/w/[slug]/hiring">) {
         ]);
         const upcoming = interviews.filter(
           (i) =>
-            i.status === "scheduled" && new Date(i.scheduled_at).getTime() > Date.now() - 3600e3,
+            ACTIVE_STAGES.includes(i.applicant.stage) &&
+            i.status === "scheduled" &&
+            new Date(i.scheduled_at).getTime() > Date.now() - 3600e3,
         );
         return (
           <>
