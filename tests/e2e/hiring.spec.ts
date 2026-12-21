@@ -138,7 +138,7 @@ test("a job opening is shared, someone applies with a CV, and the owner hires th
   await page.getByRole("dialog").getByLabel("Notes (optional)").fill("Friendly and punctual.");
   await page.getByRole("dialog").getByRole("button", { name: "Save feedback" }).click();
   await expectToast(page, "Feedback saved.");
-  await expect(page.getByText("Friendly and punctual.").filter({ visible: true })).toBeVisible();
+  await expect(page.locator("main").getByText("Friendly and punctual.")).toBeVisible();
   await capture(page, "hiring-applicant");
   issues.push(...(await languageIssues(page)));
 
