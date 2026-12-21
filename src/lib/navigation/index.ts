@@ -221,6 +221,17 @@ export function navigationFor(ctx: NavContext): NavSection[] {
     ),
     item(
       {
+        key: "new-staff",
+        label: "New staff setup",
+        description:
+          "Checklists for new staff: documents to collect, contract and first-week tasks.",
+        href: `${base}/new-staff`,
+        group: "Staff",
+      },
+      { allowed: can("staff.view") },
+    ),
+    item(
+      {
         key: "job-descriptions",
         label: "Job descriptions",
         description: "What each job involves. Staff read and confirm them.",

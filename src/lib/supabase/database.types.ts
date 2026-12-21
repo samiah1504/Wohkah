@@ -1735,6 +1735,252 @@ export type Database = {
           },
         ];
       };
+      setup_template_items: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          details: string | null;
+          document_category: string | null;
+          due_offset_days: number | null;
+          id: string;
+          kind: Database["public"]["Enums"]["setup_item_kind"];
+          owner: Database["public"]["Enums"]["setup_item_owner"];
+          position: number;
+          required: boolean;
+          template_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          details?: string | null;
+          document_category?: string | null;
+          due_offset_days?: number | null;
+          id?: string;
+          kind?: Database["public"]["Enums"]["setup_item_kind"];
+          owner?: Database["public"]["Enums"]["setup_item_owner"];
+          position?: number;
+          required?: boolean;
+          template_id: string;
+          title: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          details?: string | null;
+          document_category?: string | null;
+          due_offset_days?: number | null;
+          id?: string;
+          kind?: Database["public"]["Enums"]["setup_item_kind"];
+          owner?: Database["public"]["Enums"]["setup_item_owner"];
+          position?: number;
+          required?: boolean;
+          template_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "setup_template_items_company_id_template_id_fkey";
+            columns: ["company_id", "template_id"];
+            isOneToOne: false;
+            referencedRelation: "setup_templates";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      setup_templates: {
+        Row: {
+          archived_at: string | null;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          id: string;
+          name: string;
+          starter_key: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          name: string;
+          starter_key?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          starter_key?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "setup_templates_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      staff_setup_items: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          details: string | null;
+          document_category: string | null;
+          document_id: string | null;
+          done_at: string | null;
+          done_by: string | null;
+          due_date: string | null;
+          employee_id: string;
+          id: string;
+          kind: Database["public"]["Enums"]["setup_item_kind"];
+          note: string | null;
+          owner: Database["public"]["Enums"]["setup_item_owner"];
+          position: number;
+          required: boolean;
+          setup_id: string;
+          status: Database["public"]["Enums"]["setup_item_status"];
+          submitted_at: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          details?: string | null;
+          document_category?: string | null;
+          document_id?: string | null;
+          done_at?: string | null;
+          done_by?: string | null;
+          due_date?: string | null;
+          employee_id: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["setup_item_kind"];
+          note?: string | null;
+          owner?: Database["public"]["Enums"]["setup_item_owner"];
+          position?: number;
+          required?: boolean;
+          setup_id: string;
+          status?: Database["public"]["Enums"]["setup_item_status"];
+          submitted_at?: string | null;
+          title: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          details?: string | null;
+          document_category?: string | null;
+          document_id?: string | null;
+          done_at?: string | null;
+          done_by?: string | null;
+          due_date?: string | null;
+          employee_id?: string;
+          id?: string;
+          kind?: Database["public"]["Enums"]["setup_item_kind"];
+          note?: string | null;
+          owner?: Database["public"]["Enums"]["setup_item_owner"];
+          position?: number;
+          required?: boolean;
+          setup_id?: string;
+          status?: Database["public"]["Enums"]["setup_item_status"];
+          submitted_at?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_setup_items_company_id_document_id_fkey";
+            columns: ["company_id", "document_id"];
+            isOneToOne: false;
+            referencedRelation: "employee_documents";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "staff_setup_items_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "staff_setup_items_company_id_setup_id_fkey";
+            columns: ["company_id", "setup_id"];
+            isOneToOne: false;
+            referencedRelation: "staff_setups";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      staff_setups: {
+        Row: {
+          cancelled_at: string | null;
+          company_id: string;
+          completed_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          employee_id: string;
+          id: string;
+          start_date: string;
+          status: string;
+          template_id: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cancelled_at?: string | null;
+          company_id: string;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id: string;
+          id?: string;
+          start_date?: string;
+          status?: string;
+          template_id?: string | null;
+          title: string;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          company_id?: string;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id?: string;
+          id?: string;
+          start_date?: string;
+          status?: string;
+          template_id?: string | null;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_setups_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "staff_setups_company_id_template_id_fkey";
+            columns: ["company_id", "template_id"];
+            isOneToOne: false;
+            referencedRelation: "setup_templates";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
       subscription_events: {
         Row: {
           actor_user_id: string | null;
@@ -2120,7 +2366,9 @@ export type Database = {
       };
       cancel_contract: { Args: { p_contract: string; p_reason?: string }; Returns: undefined };
       cancel_scheduled_change: { Args: { p_company: string }; Returns: undefined };
+      cancel_staff_setup: { Args: { p_setup: string }; Returns: undefined };
       change_to_lower_plan: { Args: { p_company: string; p_plan_code: string }; Returns: string };
+      complete_my_setup_item: { Args: { p_item: string }; Returns: undefined };
       create_checkout_invoice: {
         Args: {
           p_company: string;
@@ -2191,7 +2439,20 @@ export type Database = {
         Args: { p_contract: string; p_hash: string; p_path: string };
         Returns: undefined;
       };
+      set_setup_item_status: {
+        Args: {
+          p_item: string;
+          p_note?: string;
+          p_status: Database["public"]["Enums"]["setup_item_status"];
+        };
+        Returns: undefined;
+      };
+      start_staff_setup: {
+        Args: { p_employee: string; p_start_date: string; p_template: string; p_title?: string };
+        Returns: string;
+      };
       start_trial: { Args: { p_company: string; p_plan_code: string }; Returns: string };
+      submit_setup_document: { Args: { p_document: string; p_item: string }; Returns: undefined };
       subscription_overview: { Args: { p_company: string }; Returns: Json };
       subscription_quote: {
         Args: {
@@ -2233,6 +2494,9 @@ export type Database = {
       invitation_status: "pending" | "accepted" | "revoked";
       member_status: "active" | "suspended" | "removed";
       role_scope: "company" | "branch";
+      setup_item_kind: "task" | "document" | "contract" | "job_description" | "form";
+      setup_item_owner: "staff" | "manager";
+      setup_item_status: "pending" | "submitted" | "done" | "skipped";
       staff_status:
         | "invited"
         | "onboarding"
@@ -2363,6 +2627,9 @@ export const Constants = {
       invitation_status: ["pending", "accepted", "revoked"],
       member_status: ["active", "suspended", "removed"],
       role_scope: ["company", "branch"],
+      setup_item_kind: ["task", "document", "contract", "job_description", "form"],
+      setup_item_owner: ["staff", "manager"],
+      setup_item_status: ["pending", "submitted", "done", "skipped"],
       staff_status: [
         "invited",
         "onboarding",

@@ -28,6 +28,12 @@ import {
 } from "@/modules/staff/components/profile-actions";
 import { listContracts, staffJobDescription } from "@/modules/documents/server/queries";
 import { ContractsTab, JobDescriptionTab } from "@/modules/documents/components/staff-tabs";
+import { hasFeature } from "@/lib/entitlements";
+import { todayIn } from "@/lib/dates";
+import { SETUP_COPY } from "@/lib/copy/setup";
+import { listSetupTemplates, staffSetups } from "@/modules/staff-setup/server/queries";
+import { NoSetup, SetupChecklist } from "@/modules/staff-setup/components/checklist";
+import { StartSetupDialog } from "@/modules/staff-setup/components/setup-actions";
 
 export const metadata: Metadata = { title: "Staff record" };
 
@@ -47,6 +53,7 @@ export default function StaffProfilePage(props: PageProps<"/w/[slug]/staff/[id]"
         const tab: ProfileTab =
           requested === "history" ||
           requested === "job" ||
+          requested === "setup" ||
           (canContracts && requested === "contracts") ||
           (canPrivate && (requested === "private" || requested === "documents"))
             ? requested
@@ -57,7 +64,9 @@ export default function StaffProfilePage(props: PageProps<"/w/[slug]/staff/[id]"
             ? `${staff.full_name} has been added.`
             : sp.saved === "1"
               ? "Changes saved."
-              : null;
+              : sp.started === "1"
+                ? "Setup started. They see their part of the checklist in the staff portal."
+                : null;
 
         return (
           <div className="grid gap-6">
@@ -96,10 +105,12 @@ export default function StaffProfilePage(props: PageProps<"/w/[slug]/staff/[id]"
               current={tab}
               showPrivate={canPrivate}
               extra={[
+                ["setup", SETUP_COPY.staffTab],
                 ["job", "Job description"],
                 ...(canContracts ? ([["contracts", "Contracts"]] as [ProfileTab, string][]) : []),
               ]}
             />
+            {tab === "setup" ? <SetupTab ctx={ctx} staff={staff} canManage={canManage} /> : null}
             {tab === "job" ? (
               <JobDescriptionTab
                 slug={slug}
@@ -149,5 +160,51 @@ export default function StaffProfilePage(props: PageProps<"/w/[slug]/staff/[id]"
         );
       }}
     </TenantPage>
+  );
+}
+
+async function SetupTab({
+  ctx,
+  staff,
+  canManage,
+}: {
+  ctx: Parameters<typeof staffSetups>[0];
+  staff: { id: string; full_name: string; job_title: string | null; start_date: string | null };
+  canManage: boolean;
+}) {
+  const slug = ctx.company.slug;
+  const today = todayIn(ctx.company.timezone);
+  const featureOn = hasFeature(ctx, "advanced_onboarding");
+  const [setups, templates] = await Promise.all([
+    staffSetups(ctx, staff.id),
+    canManage && featureOn ? listSetupTemplates(ctx) : Promise.resolve([]),
+  ]);
+  const hasOpen = setups.some((s) => s.status === "in_progress");
+  const start =
+    canManage && featureOn && !hasOpen ? (
+      <StartSetupDialog
+        slug={slug}
+        staff={[staff]}
+        templates={templates}
+        today={today}
+        fixedStaffId={staff.id}
+      />
+    ) : undefined;
+  if (setups.length === 0) return <NoSetup self={false} action={start} />;
+  return (
+    <div className="grid gap-4">
+      {start ? <div className="flex justify-end">{start}</div> : null}
+      {setups.map((s) => (
+        <SetupChecklist
+          key={s.id}
+          slug={slug}
+          setup={s}
+          mode="manager"
+          today={today}
+          documentBase={`/w/${slug}/staff/${staff.id}`}
+          canManage={canManage}
+        />
+      ))}
+    </div>
   );
 }

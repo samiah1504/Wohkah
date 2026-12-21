@@ -22,6 +22,10 @@ import {
 } from "@/modules/staff/components/profile-view";
 import { listContracts, staffJobDescription } from "@/modules/documents/server/queries";
 import { ContractsTab, JobDescriptionTab } from "@/modules/documents/components/staff-tabs";
+import { todayIn } from "@/lib/dates";
+import { SETUP_COPY } from "@/lib/copy/setup";
+import { staffSetups } from "@/modules/staff-setup/server/queries";
+import { NoSetup, SetupChecklist, progressOf } from "@/modules/staff-setup/components/checklist";
 
 export const metadata: Metadata = { title: NAV.me.title };
 
@@ -43,10 +47,20 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
           );
         }
         const base = `/w/${ctx.company.slug}/me`;
-        const [myContracts, myJd] = await Promise.all([
+        const [myContracts, myJd, mySetups] = await Promise.all([
           listContracts(ctx, "all", staff.id),
           staffJobDescription(ctx, staff.id),
+          staffSetups(ctx, staff.id),
         ]);
+        const openSetup = mySetups.find((s) => s.status === "in_progress") ?? null;
+        const mySetupTodo = openSetup
+          ? openSetup.items.filter(
+              (i) =>
+                i.owner === "staff" &&
+                i.status === "pending" &&
+                (i.kind === "task" || i.kind === "document"),
+            ).length
+          : 0;
         const toSign = myContracts.filter(
           (c) =>
             c.status === "awaiting_signatures" && !c.signatures.some((s) => s.party === "staff"),
@@ -54,7 +68,7 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
         const jdToConfirm = myJd && !myJd.acknowledgedAt ? myJd : null;
         const requested = typeof sp.tab === "string" ? sp.tab : "overview";
         const tab: ProfileTab = (
-          ["job", "contracts", "private", "documents", "history"] as const
+          ["setup", "job", "contracts", "private", "documents", "history"] as const
         ).includes(requested as "private")
           ? (requested as ProfileTab)
           : "overview";
@@ -68,7 +82,7 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
               <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
               {NAV.me.description}
             </p>
-            {toSign.length || jdToConfirm ? (
+            {toSign.length || jdToConfirm || mySetupTodo ? (
               <section
                 aria-labelledby="todo"
                 className="border-primary/40 bg-sand/50 rounded-xl border p-4 sm:p-5"
@@ -77,6 +91,21 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
                   Waiting for you
                 </h2>
                 <ul className="mt-2 divide-y">
+                  {openSetup && mySetupTodo ? (
+                    <li className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                      <span className="text-sm font-medium">
+                        Getting started: {mySetupTodo} thing{mySetupTodo === 1 ? "" : "s"} for you
+                        to do ({progressOf(openSetup.items).done} of{" "}
+                        {progressOf(openSetup.items).total} done)
+                      </span>
+                      <Link
+                        href={`${base}?tab=setup`}
+                        className="bg-primary text-walnut rounded-md px-3 py-1.5 text-sm font-semibold"
+                      >
+                        Open checklist
+                      </Link>
+                    </li>
+                  ) : null}
                   {toSign.map((c) => (
                     <li
                       key={c.id}
@@ -112,11 +141,34 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
               current={tab}
               showPrivate
               extra={[
+                ...(mySetups.length
+                  ? ([["setup", SETUP_COPY.portalTab]] as [ProfileTab, string][])
+                  : []),
                 ["job", "Job description"],
                 ["contracts", "Contracts"],
               ]}
             />
             {tab === "overview" ? <OverviewTab staff={staff} base={base} self /> : null}
+            {tab === "setup" ? (
+              mySetups.length ? (
+                <div className="grid gap-4">
+                  {mySetups
+                    .filter((s) => s.status !== "cancelled")
+                    .map((s) => (
+                      <SetupChecklist
+                        key={s.id}
+                        slug={ctx.company.slug}
+                        setup={s}
+                        mode="self"
+                        today={todayIn(ctx.company.timezone)}
+                        documentBase={docBase}
+                      />
+                    ))}
+                </div>
+              ) : (
+                <NoSetup self />
+              )
+            ) : null}
             {tab === "job" ? (
               <JobDescriptionTab
                 slug={ctx.company.slug}

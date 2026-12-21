@@ -5,6 +5,25 @@ All notable changes to WOHKAH are documented here. The format follows
 
 ## [Unreleased]
 
+### New staff setup (Phase 3, 2026-12-21)
+
+#### Added
+- New staff setup (Starter plan and above): reusable checklists with starter checklists (Standard,
+  Shop and sales staff, Driver). Items are tasks for the staff member or the manager, documents
+  the staff member must upload, the employment contract, and the job description. Due dates
+  count from the first day.
+- Start a setup from People → New staff setup or from a staff record's Setup tab. Each person
+  gets their own copy of the checklist, which managers can add to.
+- Staff see a "Getting started" tab in the staff portal. They tick their own tasks and upload the
+  documents they were asked for (only while a request is open). A manager accepts each document or
+  sends it back with a note.
+- Contract and job description items tick themselves when the contract is signed or the job
+  description is confirmed. The setup completes itself when every required item is done or not
+  needed. Starting, completing and cancelling a setup are recorded in the staff member's history.
+- Migration `20261221000100_new_staff_setup.sql`: setup checklists, setups and items, guarded
+  functions for each change of status, and row security for managers by branch and for the staff
+  member's own record.
+
 ### Homepage hero refresh (2026-11-24)
 
 #### Changed

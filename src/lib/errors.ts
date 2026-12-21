@@ -49,6 +49,19 @@ export function userMessageFor(
       "Contracts and signing are available on the Starter plan and above. Upgrade from Settings → Subscription.",
     "feature_not_in_plan:job_descriptions":
       "Job descriptions are available on the Starter plan and above. Upgrade from Settings → Subscription.",
+    "feature_not_in_plan:advanced_onboarding":
+      "New staff setup is available on the Starter plan and above. Upgrade from Settings → Subscription.",
+    setup_already_open:
+      "This staff member already has a setup in progress. Finish or cancel it before starting another.",
+    setup_closed: "This setup is finished or cancelled, so it can't be changed.",
+    setup_item_locked: "That can't be changed directly. Use the buttons on the checklist.",
+    template_not_found: "That checklist isn't available any more. Choose another.",
+    document_not_found: "We couldn't find that document. Please upload it again.",
+    "access to this item": "You don't have access to this item.",
+    "completed another way":
+      "This item ticks itself when the matching step is finished (for example, when the contract is signed).",
+    "waiting for a document": "This item isn't waiting for a document.",
+    "Only the staff member can submit": "Only the staff member can upload this document.",
     contract_locked:
       "This document has already been sent, so it can't be changed. Cancel it and prepare a new one.",
     contract_has_blanks: "Fill in every blank (shown in yellow) before sending.",

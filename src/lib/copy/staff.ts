@@ -136,6 +136,12 @@ export function describeHistory({ event, details }: HistoryRow): string {
       return `Document archived: ${d.name}`;
     case "portal_linked":
       return "Joined the staff portal";
+    case "setup_started":
+      return `New staff setup started: ${d.name}`;
+    case "setup_completed":
+      return `New staff setup completed: ${d.name}`;
+    case "setup_cancelled":
+      return `New staff setup cancelled: ${d.name}`;
     default:
       return "Record updated";
   }

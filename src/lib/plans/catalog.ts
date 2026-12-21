@@ -191,7 +191,7 @@ export const FEATURE_INFO: Record<
   staff_messaging: { label: "Staff messaging", available: false },
   announcements: { label: "Company announcements", available: false },
   basic_reports: { label: "Basic dashboard and reports", available: false },
-  advanced_onboarding: { label: "Full new staff setup", available: false },
+  advanced_onboarding: { label: "Full new staff setup", available: true },
   digital_contracts: { label: "Digital employment contracts and signatures", available: true },
   job_descriptions: { label: "Job descriptions and responsibilities", available: true },
   full_attendance: { label: "Full GPS attendance with approved work locations", available: false },

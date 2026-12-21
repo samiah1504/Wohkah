@@ -146,12 +146,4 @@ export const documentSchema = z.object({
   category: z.enum(keys(DOCUMENT_CATEGORIES)),
 });
 
-export const ALLOWED_FILE_TYPES = [
-  "application/pdf",
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-] as const;
-export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+export { ALLOWED_FILE_TYPES, MAX_FILE_BYTES } from "@/lib/files";
