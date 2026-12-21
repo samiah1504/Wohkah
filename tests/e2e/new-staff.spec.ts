@@ -65,7 +65,7 @@ test("a new staff member works through their setup checklist with their manager"
   await capture(page, "setup-checklist-editor");
   await page.getByRole("button", { name: "Save checklist" }).click();
   await expect(page.getByText("Checklist saved.")).toBeVisible();
-  await expect(page.getByText("7 items")).toBeVisible();
+  await expect(page.getByText(/7 items · updated/)).toBeVisible();
 
   // Add the staff member and invite them to the staff portal.
   await ready(page, `/w/${slug}/staff/new`);
