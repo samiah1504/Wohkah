@@ -33,7 +33,8 @@ export const templateItemSchema = z
       .nullish()
       .transform((v) => (v ? v : null)),
     owner: z.enum(["staff", "manager"]),
-    kind: z.enum(["task", "document", "contract", "job_description"]),
+    kind: z.enum(["task", "document", "contract", "job_description", "form"]),
+    formId: z.uuid().nullish(),
     dueOffsetDays: z
       .number()
       .int()
@@ -43,14 +44,15 @@ export const templateItemSchema = z
     documentCategory: z.enum(categories).nullish(),
     required: z.boolean(),
   })
+  .refine((i) => i.kind !== "form" || i.formId, {
+    message: "Choose which form each form item uses.",
+  })
   .transform((i) => ({
     ...i,
     // Documents are always uploaded by the staff member; other kinds don't need a category.
-    owner:
-      i.kind === "document" || i.kind === "contract" || i.kind === "job_description"
-        ? ("staff" as const)
-        : i.owner,
+    owner: i.kind !== "task" ? ("staff" as const) : i.owner,
     documentCategory: i.kind === "document" ? (i.documentCategory ?? "other") : null,
+    formId: i.kind === "form" ? (i.formId ?? null) : null,
   }));
 export type TemplateItemInput = z.input<typeof templateItemSchema>;
 

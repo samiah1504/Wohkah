@@ -7,6 +7,7 @@ import { hasFeature } from "@/lib/entitlements";
 import { featurePrompt } from "@/lib/upgrade";
 import { starterSetup } from "@/lib/copy/setup";
 import { SetupTemplateEditor } from "@/modules/staff-setup/components/template-editor";
+import { listForms } from "@/modules/forms/server/queries";
 
 export const metadata: Metadata = { title: "New checklist" };
 
@@ -39,6 +40,7 @@ export default function NewSetupTemplatePage(
             />
             <SetupTemplateEditor
               slug={slug}
+              forms={(await listForms(ctx)).filter((f) => f.fieldCount > 0)}
               cancelHref={`/w/${slug}/new-staff/templates`}
               template={{
                 name: starter?.name ?? "",
@@ -51,6 +53,7 @@ export default function NewSetupTemplatePage(
                     kind: i.kind,
                     dueOffsetDays: i.dueOffsetDays,
                     documentCategory: i.documentCategory ?? null,
+                    formId: null,
                     required: i.required ?? true,
                   })) ?? [],
               }}

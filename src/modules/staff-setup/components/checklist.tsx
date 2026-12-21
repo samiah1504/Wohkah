@@ -245,8 +245,26 @@ function ChecklistRow({
   );
 }
 
+const linkClass = "text-walnut text-sm font-semibold underline-offset-2 hover:underline";
+
 function SelfActions({ slug, item }: { slug: string; item: SetupItem }) {
+  if (item.kind === "form" && item.form_assignment_id && item.status !== "pending") {
+    return (
+      <Link href={`/w/${slug}/me/forms/${item.form_assignment_id}`} className={linkClass}>
+        View answers
+      </Link>
+    );
+  }
   if (item.status !== "pending" || item.owner !== "staff") return null;
+  if (item.kind === "form" && item.form_assignment_id)
+    return (
+      <Link
+        href={`/w/${slug}/me/forms/${item.form_assignment_id}`}
+        className="bg-primary text-walnut rounded-md px-3 py-1.5 text-sm font-semibold"
+      >
+        Fill in
+      </Link>
+    );
   if (item.kind === "task") return <CompleteMyItemButton slug={slug} id={item.id} />;
   if (item.kind === "document")
     return <UploadRequestedDocument slug={slug} itemId={item.id} title={item.title} />;
@@ -272,6 +290,33 @@ function SelfActions({ slug, item }: { slug: string; item: SetupItem }) {
 }
 
 function ManagerActions({ slug, item }: { slug: string; item: SetupItem }) {
+  if (item.kind === "form" && item.form_assignment_id) {
+    const href = `/w/${slug}/forms/sent/${item.form_assignment_id}`;
+    if (item.status === "submitted")
+      return (
+        <Link
+          href={href}
+          className="bg-primary text-walnut rounded-md px-3 py-1.5 text-sm font-semibold"
+        >
+          Review answers
+        </Link>
+      );
+    if (item.status === "pending")
+      return (
+        <>
+          <Link href={href} className={linkClass}>
+            View form
+          </Link>
+          <ItemStatusButton
+            slug={slug}
+            id={item.id}
+            status="skipped"
+            label="Not needed"
+            variant="ghost"
+          />
+        </>
+      );
+  }
   if (item.status === "submitted") {
     return (
       <>

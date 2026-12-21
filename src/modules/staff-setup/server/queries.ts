@@ -41,6 +41,7 @@ export type SetupTemplateItem = {
   kind: SetupItemKind;
   due_offset_days: number | null;
   document_category: DocumentCategory | null;
+  form_id: string | null;
   required: boolean;
 };
 
@@ -50,7 +51,7 @@ export async function getSetupTemplate(ctx: TenantContext, id: string) {
   const { data, error } = await supabase
     .from("setup_templates")
     .select(
-      "id, name, description, starter_key, archived_at, updated_at, setup_template_items(id, position, title, details, owner, kind, due_offset_days, document_category, required)",
+      "id, name, description, starter_key, archived_at, updated_at, setup_template_items(id, position, title, details, owner, kind, due_offset_days, document_category, form_id, required)",
     )
     .eq("company_id", ctx.company.id)
     .eq("id", id)
@@ -79,6 +80,7 @@ export type SetupItem = {
   document_category: DocumentCategory | null;
   status: SetupItemStatus;
   document_id: string | null;
+  form_assignment_id: string | null;
   submitted_at: string | null;
   done_at: string | null;
   note: string | null;
@@ -97,7 +99,7 @@ export type Setup = {
 };
 
 const SETUP_COLUMNS =
-  "id, employee_id, title, status, start_date, created_at, completed_at, cancelled_at, staff_setup_items(id, position, title, details, owner, kind, due_date, required, document_category, status, document_id, submitted_at, done_at, note)";
+  "id, employee_id, title, status, start_date, created_at, completed_at, cancelled_at, staff_setup_items(id, position, title, details, owner, kind, due_date, required, document_category, status, document_id, form_assignment_id, submitted_at, done_at, note)";
 
 type RawSetup = Omit<Setup, "items"> & { staff_setup_items: SetupItem[] };
 const shape = ({ staff_setup_items, ...s }: RawSetup): Setup => ({

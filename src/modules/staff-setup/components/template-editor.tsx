@@ -25,6 +25,7 @@ export type EditableItem = {
   kind: Kind;
   dueOffsetDays: number | null;
   documentCategory: DocumentCategory | null;
+  formId: string | null;
   required: boolean;
 };
 
@@ -39,6 +40,7 @@ const blankItem = (): EditableItem => ({
   kind: "task",
   dueOffsetDays: 0,
   documentCategory: null,
+  formId: null,
   required: true,
 });
 
@@ -46,9 +48,12 @@ const blankItem = (): EditableItem => ({
 export function SetupTemplateEditor({
   slug,
   template,
+  forms,
   cancelHref,
 }: {
   slug: string;
+  /** The business's forms, for "Fill in a form" items. */
+  forms: { id: string; name: string }[];
   template: {
     id?: string;
     name: string;
@@ -79,6 +84,7 @@ export function SetupTemplateEditor({
       details: i.details.trim() || null,
       owner: i.kind === "task" ? i.owner : "staff",
       documentCategory: i.kind === "document" ? (i.documentCategory ?? "other") : null,
+      formId: i.kind === "form" ? i.formId : null,
     })),
   );
 
@@ -136,6 +142,7 @@ export function SetupTemplateEditor({
               item={item}
               index={index}
               count={items.length}
+              forms={forms}
               onChange={(patch) => update(item.key, patch)}
               onMove={(by) => move(index, by)}
               onRemove={() => setItems((xs) => xs.filter((x) => x.key !== item.key))}
@@ -168,6 +175,7 @@ function ItemEditor({
   item,
   index,
   count,
+  forms,
   onChange,
   onMove,
   onRemove,
@@ -175,6 +183,7 @@ function ItemEditor({
   item: EditableItem;
   index: number;
   count: number;
+  forms: { id: string; name: string }[];
   onChange: (patch: Partial<EditableItem>) => void;
   onMove: (by: -1 | 1) => void;
   onRemove: () => void;
@@ -212,11 +221,12 @@ function ItemEditor({
                     owner: kind === "task" ? item.owner : "staff",
                     documentCategory:
                       kind === "document" ? (item.documentCategory ?? "id_document") : null,
+                    formId: kind === "form" ? (item.formId ?? forms[0]?.id ?? null) : null,
                   });
                 }}
               >
                 {(Object.keys(SETUP_ITEM_KIND) as Kind[]).map((k) => (
-                  <option key={k} value={k}>
+                  <option key={k} value={k} disabled={k === "form" && forms.length === 0}>
                     {SETUP_ITEM_KIND[k].label}
                   </option>
                 ))}
@@ -248,6 +258,20 @@ function ItemEditor({
                   {(Object.keys(DOCUMENT_CATEGORIES) as DocumentCategory[]).map((c) => (
                     <option key={c} value={c}>
                       {DOCUMENT_CATEGORIES[c]}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+            ) : item.kind === "form" ? (
+              <Field label="Which form" htmlFor={`${id}-form`}>
+                <NativeSelect
+                  id={`${id}-form`}
+                  value={item.formId ?? ""}
+                  onChange={(e) => onChange({ formId: e.target.value || null })}
+                >
+                  {forms.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
                     </option>
                   ))}
                 </NativeSelect>

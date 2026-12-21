@@ -34,6 +34,9 @@ import { SETUP_COPY } from "@/lib/copy/setup";
 import { listSetupTemplates, staffSetups } from "@/modules/staff-setup/server/queries";
 import { NoSetup, SetupChecklist } from "@/modules/staff-setup/components/checklist";
 import { StartSetupDialog } from "@/modules/staff-setup/components/setup-actions";
+import { listForms, staffAssignments } from "@/modules/forms/server/queries";
+import { AssignmentList } from "@/modules/forms/components/answers";
+import { AssignFormDialog } from "@/modules/forms/components/form-actions";
 
 export const metadata: Metadata = { title: "Staff record" };
 
@@ -54,6 +57,7 @@ export default function StaffProfilePage(props: PageProps<"/w/[slug]/staff/[id]"
           requested === "history" ||
           requested === "job" ||
           requested === "setup" ||
+          requested === "forms" ||
           (canContracts && requested === "contracts") ||
           (canPrivate && (requested === "private" || requested === "documents"))
             ? requested
@@ -106,10 +110,12 @@ export default function StaffProfilePage(props: PageProps<"/w/[slug]/staff/[id]"
               showPrivate={canPrivate}
               extra={[
                 ["setup", SETUP_COPY.staffTab],
+                ["forms", "Forms"],
                 ["job", "Job description"],
                 ...(canContracts ? ([["contracts", "Contracts"]] as [ProfileTab, string][]) : []),
               ]}
             />
+            {tab === "forms" ? <FormsTab ctx={ctx} staff={staff} canManage={canManage} /> : null}
             {tab === "setup" ? <SetupTab ctx={ctx} staff={staff} canManage={canManage} /> : null}
             {tab === "job" ? (
               <JobDescriptionTab
@@ -205,6 +211,43 @@ async function SetupTab({
           canManage={canManage}
         />
       ))}
+    </div>
+  );
+}
+
+async function FormsTab({
+  ctx,
+  staff,
+  canManage,
+}: {
+  ctx: Parameters<typeof staffAssignments>[0];
+  staff: { id: string; full_name: string; job_title: string | null };
+  canManage: boolean;
+}) {
+  const slug = ctx.company.slug;
+  const canSend = canManage && hasFeature(ctx, "advanced_onboarding");
+  const [rows, forms] = await Promise.all([
+    staffAssignments(ctx, staff.id),
+    canSend ? listForms(ctx) : Promise.resolve([]),
+  ]);
+  const sendable = forms.filter((f) => f.fieldCount > 0);
+  return (
+    <div className="grid gap-4">
+      {canSend && sendable.length ? (
+        <div className="flex justify-end">
+          <AssignFormDialog slug={slug} forms={sendable} staff={[staff]} fixedStaffId={staff.id} />
+        </div>
+      ) : null}
+      <AssignmentList
+        rows={rows}
+        showPerson={false}
+        hrefFor={(r) => `/w/${slug}/forms/sent/${r.id}`}
+        empty={{
+          title: "No forms sent yet",
+          description:
+            "Send a form, such as staff details or guarantor details, for them to fill in.",
+        }}
+      />
     </div>
   );
 }

@@ -51,6 +51,7 @@ async function replaceTemplateItems(
       kind: i.kind,
       due_offset_days: i.dueOffsetDays,
       document_category: i.documentCategory,
+      form_id: i.formId,
       required: i.required,
     })),
   );

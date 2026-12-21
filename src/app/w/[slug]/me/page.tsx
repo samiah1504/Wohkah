@@ -25,6 +25,9 @@ import { ContractsTab, JobDescriptionTab } from "@/modules/documents/components/
 import { todayIn } from "@/lib/dates";
 import { SETUP_COPY } from "@/lib/copy/setup";
 import { staffSetups } from "@/modules/staff-setup/server/queries";
+import { staffAssignments } from "@/modules/forms/server/queries";
+import { AssignmentList } from "@/modules/forms/components/answers";
+import { Alert } from "@/components/ui/display";
 import { NoSetup, SetupChecklist, progressOf } from "@/modules/staff-setup/components/checklist";
 
 export const metadata: Metadata = { title: NAV.me.title };
@@ -47,11 +50,15 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
           );
         }
         const base = `/w/${ctx.company.slug}/me`;
-        const [myContracts, myJd, mySetups] = await Promise.all([
+        const [myContracts, myJd, mySetups, myForms] = await Promise.all([
           listContracts(ctx, "all", staff.id),
           staffJobDescription(ctx, staff.id),
           staffSetups(ctx, staff.id),
+          staffAssignments(ctx, staff.id),
         ]);
+        const formsToFill = myForms.filter(
+          (f) => f.status === "pending" || f.status === "returned",
+        );
         const openSetup = mySetups.find((s) => s.status === "in_progress") ?? null;
         const mySetupTodo = openSetup
           ? openSetup.items.filter(
@@ -68,7 +75,7 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
         const jdToConfirm = myJd && !myJd.acknowledgedAt ? myJd : null;
         const requested = typeof sp.tab === "string" ? sp.tab : "overview";
         const tab: ProfileTab = (
-          ["setup", "job", "contracts", "private", "documents", "history"] as const
+          ["setup", "forms", "job", "contracts", "private", "documents", "history"] as const
         ).includes(requested as "private")
           ? (requested as ProfileTab)
           : "overview";
@@ -82,7 +89,7 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
               <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
               {NAV.me.description}
             </p>
-            {toSign.length || jdToConfirm || mySetupTodo ? (
+            {toSign.length || jdToConfirm || mySetupTodo || formsToFill.length ? (
               <section
                 aria-labelledby="todo"
                 className="border-primary/40 bg-sand/50 rounded-xl border p-4 sm:p-5"
@@ -106,6 +113,20 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
                       </Link>
                     </li>
                   ) : null}
+                  {formsToFill.map((f) => (
+                    <li
+                      key={f.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-2.5"
+                    >
+                      <span className="text-sm font-medium">Form: {f.form_name}</span>
+                      <Link
+                        href={`${base}/forms/${f.id}`}
+                        className="bg-primary text-walnut rounded-md px-3 py-1.5 text-sm font-semibold"
+                      >
+                        {f.status === "returned" ? "Update and send" : "Fill in"}
+                      </Link>
+                    </li>
+                  ))}
                   {toSign.map((c) => (
                     <li
                       key={c.id}
@@ -144,11 +165,29 @@ export default function MyRecordPage(props: PageProps<"/w/[slug]/me">) {
                 ...(mySetups.length
                   ? ([["setup", SETUP_COPY.portalTab]] as [ProfileTab, string][])
                   : []),
+                ...(myForms.length ? ([["forms", "Forms"]] as [ProfileTab, string][]) : []),
                 ["job", "Job description"],
                 ["contracts", "Contracts"],
               ]}
             />
             {tab === "overview" ? <OverviewTab staff={staff} base={base} self /> : null}
+            {tab === "forms" ? (
+              <div className="grid gap-4">
+                {sp.sent === "1" ? (
+                  <Alert variant="success">Thank you. Your manager will check your answers.</Alert>
+                ) : null}
+                <AssignmentList
+                  rows={myForms}
+                  self
+                  showPerson={false}
+                  hrefFor={(r) => `${base}/forms/${r.id}`}
+                  empty={{
+                    title: "No forms for you",
+                    description: "Forms the business asks you to fill in appear here.",
+                  }}
+                />
+              </div>
+            ) : null}
             {tab === "setup" ? (
               mySetups.length ? (
                 <div className="grid gap-4">

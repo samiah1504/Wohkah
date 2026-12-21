@@ -8,6 +8,7 @@ import { hasFeature } from "@/lib/entitlements";
 import { featurePrompt } from "@/lib/upgrade";
 import { getSetupTemplate } from "@/modules/staff-setup/server/queries";
 import { SetupTemplateEditor } from "@/modules/staff-setup/components/template-editor";
+import { listForms } from "@/modules/forms/server/queries";
 
 export const metadata: Metadata = { title: "Edit checklist" };
 
@@ -37,22 +38,22 @@ export default function EditSetupTemplatePage(
             />
             <SetupTemplateEditor
               slug={slug}
+              forms={(await listForms(ctx)).filter((f) => f.fieldCount > 0)}
               cancelHref={`/w/${slug}/new-staff/templates`}
               template={{
                 id: template.id,
                 name: template.name,
                 description: template.description,
-                items: template.items
-                  .filter((i) => i.kind !== "form")
-                  .map((i) => ({
-                    title: i.title,
-                    details: i.details ?? "",
-                    owner: i.owner,
-                    kind: i.kind as Exclude<typeof i.kind, "form">,
-                    dueOffsetDays: i.due_offset_days,
-                    documentCategory: i.document_category,
-                    required: i.required,
-                  })),
+                items: template.items.map((i) => ({
+                  title: i.title,
+                  details: i.details ?? "",
+                  owner: i.owner,
+                  kind: i.kind,
+                  dueOffsetDays: i.due_offset_days,
+                  documentCategory: i.document_category,
+                  formId: i.form_id,
+                  required: i.required,
+                })),
               }}
             />
           </div>

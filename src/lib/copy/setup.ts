@@ -7,7 +7,6 @@
 import type { DocumentCategory } from "./staff";
 
 export type SetupItemOwner = "staff" | "manager";
-/** "form" items arrive with the form builder; they can't be added by hand yet. */
 export type SetupItemKind = "task" | "document" | "contract" | "job_description" | "form";
 export type SetupItemStatus = "pending" | "submitted" | "done" | "skipped";
 export type SetupStatus = "in_progress" | "completed" | "cancelled";
@@ -23,10 +22,7 @@ export const SETUP_COPY = {
   portalTab: "Getting started",
 } as const;
 
-export const SETUP_ITEM_KIND: Record<
-  Exclude<SetupItemKind, "form">,
-  { label: string; hint: string }
-> = {
+export const SETUP_ITEM_KIND: Record<SetupItemKind, { label: string; hint: string }> = {
   task: { label: "Task", hint: "Something to do, ticked off by hand." },
   document: {
     label: "Document to upload",
@@ -39,6 +35,10 @@ export const SETUP_ITEM_KIND: Record<
   job_description: {
     label: "Confirm the job description",
     hint: "Ticks itself when they confirm their job description.",
+  },
+  form: {
+    label: "Fill in a form",
+    hint: "They fill it in from the staff portal; it ticks itself when you approve the answers.",
   },
 };
 

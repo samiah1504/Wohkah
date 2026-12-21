@@ -44,7 +44,23 @@ export function userMessageFor(
     return `This file would take you past your plan's ${size} of file storage. Upgrade your plan from Settings → Subscription to store more.`;
   }
 
+  const answer = /form_answer_(required|invalid):(.+)/.exec(msg);
+  if (answer) {
+    return answer[1] === "required"
+      ? `Please answer "${answer[2]}".`
+      : `Check your answer to "${answer[2]}".`;
+  }
+
   const known: Record<string, string> = {
+    form_not_found: "That form isn't available any more.",
+    form_empty: "Add at least one question to the form before sending it.",
+    form_not_open: "This form isn't open for answers.",
+    form_not_submitted:
+      "This form is waiting for the staff member, so there's nothing to review yet.",
+    form_needs_private_access:
+      "These answers update private details. Ask someone who can see private staff details to approve them.",
+    "access to this form": "You don't have access to this form.",
+    "Choose between 1 and 200 staff": "Choose between 1 and 200 staff members.",
     "feature_not_in_plan:digital_contracts":
       "Contracts and signing are available on the Starter plan and above. Upgrade from Settings → Subscription.",
     "feature_not_in_plan:job_descriptions":

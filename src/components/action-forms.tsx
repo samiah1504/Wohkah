@@ -80,14 +80,20 @@ function DialogForm({
   onSuccess: () => void;
   children: (state: FormState) => React.ReactNode;
 }) {
-  const [state, formAction] = useActionState(action, initialFormState);
-  // Handle each result exactly once, even if onSuccess changes identity.
+  // Toast as soon as the action returns: the dialog's trigger is often part of
+  // what the action changes (a row that moves on), so the dialog may unmount
+  // before an effect would run.
+  const [state, formAction] = useActionState(async (prev: FormState, data: FormData) => {
+    const result = await action(prev, data);
+    if (result.status === "success" && result.message) toast.success(result.message);
+    return result;
+  }, initialFormState);
+  // Close exactly once per result, even if onSuccess changes identity.
   const handled = useRef<FormState | null>(null);
   const succeed = useEffectEvent(() => onSuccess());
   useEffect(() => {
     if (state.status === "success" && handled.current !== state) {
       handled.current = state;
-      if (state.message) toast.success(state.message);
       succeed();
     }
   }, [state]);

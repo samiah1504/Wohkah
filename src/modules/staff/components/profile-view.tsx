@@ -20,7 +20,7 @@ import type { StaffMember, StaffPrivate } from "../server/queries";
 import { setDocumentArchived } from "../server/actions";
 
 export type ProfileTab =
-  "overview" | "setup" | "job" | "contracts" | "private" | "documents" | "history";
+  "overview" | "setup" | "forms" | "job" | "contracts" | "private" | "documents" | "history";
 
 export function StatusBadge({ status }: { status: keyof typeof STAFF_STATUS }) {
   const s = STAFF_STATUS[status];

@@ -5,6 +5,25 @@ All notable changes to WOHKAH are documented here. The format follows
 
 ## [Unreleased]
 
+### Forms (Phase 3, 2026-12-21)
+
+#### Added
+- Forms (Starter plan and above): build forms with short and long answers, numbers, dates,
+  choices, yes or no, phone numbers and email addresses. Four starter forms: Staff details,
+  Guarantor details, Uniform and equipment, Health and emergency.
+- Questions can be linked to the staff record (phone number, date of birth, address, emergency
+  contact, next of kin, bank, tax and pension details). Staff never change their record directly:
+  linked answers are saved only when a manager approves them, and saving private details needs
+  access to private staff details.
+- Send a form to one or many staff from People → Forms or a staff record's Forms tab. Staff fill it
+  in from the staff portal. A manager approves the answers or sends them back with a note.
+- Forms marked private (and every form that saves private details) can only be read by the staff
+  member and people who can see private staff details.
+- A form can be a step in a new staff setup checklist; the step moves along as the form is
+  answered and approved.
+- Migration `20261221000200_forms.sql`. Answers are checked by the database against the questions
+  as they were sent.
+
 ### New staff setup (Phase 3, 2026-12-21)
 
 #### Added

@@ -232,6 +232,17 @@ export function navigationFor(ctx: NavContext): NavSection[] {
     ),
     item(
       {
+        key: "forms",
+        label: "Forms",
+        description:
+          "Forms staff fill in, such as their details or guarantor details. You approve the answers.",
+        href: `${base}/forms`,
+        group: "Staff",
+      },
+      { allowed: can("staff.view") },
+    ),
+    item(
+      {
         key: "job-descriptions",
         label: "Job descriptions",
         description: "What each job involves. Staff read and confirm them.",

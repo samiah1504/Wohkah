@@ -1120,6 +1120,218 @@ export type Database = {
         };
         Relationships: [];
       };
+      form_assignments: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          due_date: string | null;
+          employee_id: string;
+          fields: NonNullable<Json>;
+          form_id: string | null;
+          form_name: string;
+          id: string;
+          is_private: boolean;
+          note: string | null;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          setup_item_id: string | null;
+          status: Database["public"]["Enums"]["form_assignment_status"];
+          submitted_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          due_date?: string | null;
+          employee_id: string;
+          fields: NonNullable<Json>;
+          form_id?: string | null;
+          form_name: string;
+          id?: string;
+          is_private: boolean;
+          note?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          setup_item_id?: string | null;
+          status?: Database["public"]["Enums"]["form_assignment_status"];
+          submitted_at?: string | null;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          due_date?: string | null;
+          employee_id?: string;
+          fields?: NonNullable<Json>;
+          form_id?: string | null;
+          form_name?: string;
+          id?: string;
+          is_private?: boolean;
+          note?: string | null;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          setup_item_id?: string | null;
+          status?: Database["public"]["Enums"]["form_assignment_status"];
+          submitted_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_assignments_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "form_assignments_company_id_form_id_fkey";
+            columns: ["company_id", "form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "form_assignments_setup_item_fk";
+            columns: ["company_id", "setup_item_id"];
+            isOneToOne: false;
+            referencedRelation: "staff_setup_items";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      form_fields: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          form_id: string;
+          help: string | null;
+          id: string;
+          label: string;
+          maps_to: string | null;
+          options: NonNullable<Json>;
+          position: number;
+          required: boolean;
+          type: Database["public"]["Enums"]["form_field_type"];
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          form_id: string;
+          help?: string | null;
+          id?: string;
+          label: string;
+          maps_to?: string | null;
+          options?: NonNullable<Json>;
+          position?: number;
+          required?: boolean;
+          type: Database["public"]["Enums"]["form_field_type"];
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          form_id?: string;
+          help?: string | null;
+          id?: string;
+          label?: string;
+          maps_to?: string | null;
+          options?: NonNullable<Json>;
+          position?: number;
+          required?: boolean;
+          type?: Database["public"]["Enums"]["form_field_type"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_fields_company_id_form_id_fkey";
+            columns: ["company_id", "form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      form_responses: {
+        Row: {
+          answers: NonNullable<Json>;
+          assignment_id: string;
+          company_id: string;
+          employee_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          answers?: NonNullable<Json>;
+          assignment_id: string;
+          company_id: string;
+          employee_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          answers?: NonNullable<Json>;
+          assignment_id?: string;
+          company_id?: string;
+          employee_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "form_responses_company_id_assignment_id_fkey";
+            columns: ["company_id", "assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "form_assignments";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      forms: {
+        Row: {
+          archived_at: string | null;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          id: string;
+          is_private: boolean;
+          name: string;
+          starter_key: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          is_private?: boolean;
+          name: string;
+          starter_key?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          is_private?: boolean;
+          name?: string;
+          starter_key?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "forms_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       job_description_acknowledgements: {
         Row: {
           acknowledged_at: string;
@@ -1742,6 +1954,7 @@ export type Database = {
           details: string | null;
           document_category: string | null;
           due_offset_days: number | null;
+          form_id: string | null;
           id: string;
           kind: Database["public"]["Enums"]["setup_item_kind"];
           owner: Database["public"]["Enums"]["setup_item_owner"];
@@ -1757,6 +1970,7 @@ export type Database = {
           details?: string | null;
           document_category?: string | null;
           due_offset_days?: number | null;
+          form_id?: string | null;
           id?: string;
           kind?: Database["public"]["Enums"]["setup_item_kind"];
           owner?: Database["public"]["Enums"]["setup_item_owner"];
@@ -1771,6 +1985,7 @@ export type Database = {
           details?: string | null;
           document_category?: string | null;
           due_offset_days?: number | null;
+          form_id?: string | null;
           id?: string;
           kind?: Database["public"]["Enums"]["setup_item_kind"];
           owner?: Database["public"]["Enums"]["setup_item_owner"];
@@ -1785,6 +2000,13 @@ export type Database = {
             columns: ["company_id", "template_id"];
             isOneToOne: false;
             referencedRelation: "setup_templates";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "setup_template_items_form_fk";
+            columns: ["company_id", "form_id"];
+            isOneToOne: false;
+            referencedRelation: "forms";
             referencedColumns: ["company_id", "id"];
           },
         ];
@@ -1845,6 +2067,7 @@ export type Database = {
           done_by: string | null;
           due_date: string | null;
           employee_id: string;
+          form_assignment_id: string | null;
           id: string;
           kind: Database["public"]["Enums"]["setup_item_kind"];
           note: string | null;
@@ -1867,6 +2090,7 @@ export type Database = {
           done_by?: string | null;
           due_date?: string | null;
           employee_id: string;
+          form_assignment_id?: string | null;
           id?: string;
           kind?: Database["public"]["Enums"]["setup_item_kind"];
           note?: string | null;
@@ -1888,6 +2112,7 @@ export type Database = {
           done_by?: string | null;
           due_date?: string | null;
           employee_id?: string;
+          form_assignment_id?: string | null;
           id?: string;
           kind?: Database["public"]["Enums"]["setup_item_kind"];
           note?: string | null;
@@ -1919,6 +2144,13 @@ export type Database = {
             columns: ["company_id", "setup_id"];
             isOneToOne: false;
             referencedRelation: "staff_setups";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "staff_setup_items_form_fk";
+            columns: ["company_id", "form_assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "form_assignments";
             referencedColumns: ["company_id", "id"];
           },
         ];
@@ -2360,11 +2592,16 @@ export type Database = {
         };
         Returns: string;
       };
+      assign_form: {
+        Args: { p_due?: string; p_employees: string[]; p_form: string };
+        Returns: number;
+      };
       assign_job_description: {
         Args: { p_employee_ids: string[]; p_job_description: string };
         Returns: number;
       };
       cancel_contract: { Args: { p_contract: string; p_reason?: string }; Returns: undefined };
+      cancel_form_assignment: { Args: { p_assignment: string }; Returns: undefined };
       cancel_scheduled_change: { Args: { p_company: string }; Returns: undefined };
       cancel_staff_setup: { Args: { p_setup: string }; Returns: undefined };
       change_to_lower_plan: { Args: { p_company: string; p_plan_code: string }; Returns: string };
@@ -2430,6 +2667,10 @@ export type Database = {
       record_contract_view: { Args: { p_contract: string }; Returns: undefined };
       refresh_subscription: { Args: { p_company: string }; Returns: undefined };
       refresh_workspace_subscription: { Args: { p_slug: string }; Returns: undefined };
+      review_form_response: {
+        Args: { p_approve: boolean; p_assignment: string; p_note?: string };
+        Returns: undefined;
+      };
       select_active_staff: {
         Args: { p_company: string; p_for_plan_code?: string; p_keep: string[] };
         Returns: number;
@@ -2452,6 +2693,7 @@ export type Database = {
         Returns: string;
       };
       start_trial: { Args: { p_company: string; p_plan_code: string }; Returns: string };
+      submit_form_response: { Args: { p_answers: Json; p_assignment: string }; Returns: undefined };
       submit_setup_document: { Args: { p_document: string; p_item: string }; Returns: undefined };
       subscription_overview: { Args: { p_company: string }; Returns: Json };
       subscription_quote: {
@@ -2491,6 +2733,17 @@ export type Database = {
       contract_kind: "contract" | "policy";
       contract_status: "draft" | "awaiting_signatures" | "completed" | "cancelled";
       employment_type: "full_time" | "part_time" | "contract" | "casual" | "intern";
+      form_assignment_status: "pending" | "submitted" | "approved" | "returned" | "cancelled";
+      form_field_type:
+        | "short_text"
+        | "long_text"
+        | "number"
+        | "date"
+        | "single_choice"
+        | "multi_choice"
+        | "yes_no"
+        | "phone"
+        | "email";
       invitation_status: "pending" | "accepted" | "revoked";
       member_status: "active" | "suspended" | "removed";
       role_scope: "company" | "branch";
@@ -2624,6 +2877,18 @@ export const Constants = {
       contract_kind: ["contract", "policy"],
       contract_status: ["draft", "awaiting_signatures", "completed", "cancelled"],
       employment_type: ["full_time", "part_time", "contract", "casual", "intern"],
+      form_assignment_status: ["pending", "submitted", "approved", "returned", "cancelled"],
+      form_field_type: [
+        "short_text",
+        "long_text",
+        "number",
+        "date",
+        "single_choice",
+        "multi_choice",
+        "yes_no",
+        "phone",
+        "email",
+      ],
       invitation_status: ["pending", "accepted", "revoked"],
       member_status: ["active", "suspended", "removed"],
       role_scope: ["company", "branch"],
