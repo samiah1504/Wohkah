@@ -51,7 +51,35 @@ export function userMessageFor(
       : `Check your answer to "${answer[2]}".`;
   }
 
+  const away = /not_at_work_location:(\d+):(.+)/.exec(msg);
+  if (away) {
+    return `You're not at an approved work location. You're about ${Number(away[1]).toLocaleString("en-GB")} m from ${away[2]}. Move closer and try again, or ask your manager.`;
+  }
+  const blurry = /location_not_accurate:(\d+)/.exec(msg);
+  if (blurry) {
+    return `Your phone's location is only accurate to about ${blurry[1]} m right now. Turn on precise location or step outside, wait a moment and try again.`;
+  }
+
   const known: Record<string, string> = {
+    location_notice_required: "Please read and accept the location notice before you clock in.",
+    location_missing:
+      "We couldn't read your location. Allow location access for this site in your browser and try again.",
+    no_work_location:
+      "Your business hasn't set up an approved work location for you yet. Ask your manager.",
+    already_clocked_in: "You're already clocked in.",
+    already_clocked_out_today:
+      "You've already clocked in and out today. If that's wrong, ask your manager to fix your record.",
+    not_clocked_in: "You're not clocked in.",
+    staff_not_active: "Your staff record isn't active, so you can't clock in. Ask your manager.",
+    no_staff_record:
+      "Your sign-in isn't linked to a staff record in this business yet. Ask your manager.",
+    photo_required:
+      "Your business asks for a photo when you clock in or out. Take one and try again.",
+    own_attendance: "You can't record your own attendance. Ask another manager.",
+    attendance_note_required: "Say why you're recording this by hand.",
+    attendance_times_invalid:
+      "Check the times: clock-out must be after clock-in, within 24 hours, and not in the future.",
+    attendance_exists: "There's already an attendance record for this person on that day.",
     applicant_already_hired: "This applicant has already been hired.",
     applicant_closed:
       "This applicant is no longer in progress. Move them back to a stage before arranging an interview.",

@@ -100,7 +100,9 @@ export async function listWorkLocations(ctx: TenantContext) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("work_locations")
-    .select("id, name, address, branch_id, archived_at, branch:branches(id, name)")
+    .select(
+      "id, name, address, branch_id, latitude, longitude, radius_m, archived_at, branch:branches(id, name)",
+    )
     .eq("company_id", ctx.company.id)
     .order("archived_at", { ascending: true, nullsFirst: true })
     .order("name");

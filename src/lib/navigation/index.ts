@@ -286,10 +286,10 @@ export function navigationFor(ctx: NavContext): NavSection[] {
         key: "attendance",
         label: "Attendance",
         description: "Who is at work, clock-in and clock-out records.",
-        href: `${base}/attendance`,
+        href: `${base}/attendance/today`,
         group: "Attendance and leave",
       },
-      { allowed: can("staff.view"), live: featureLive("attendance") },
+      { allowed: can("attendance.view"), live: featureLive("attendance") },
     ),
     item(
       {
@@ -395,6 +395,16 @@ export function navigationFor(ctx: NavContext): NavSection[] {
         group: "Company",
       },
       { allowed: can("work_locations.manage") },
+    ),
+    item(
+      {
+        key: "attendance-settings",
+        label: "Attendance settings",
+        description: "Clock-in photos and location accuracy.",
+        href: `${base}/settings/attendance`,
+        group: "Company",
+      },
+      { allowed: can("attendance.manage"), live: featureLive("attendance") },
     ),
     item(
       {

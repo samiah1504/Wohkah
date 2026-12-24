@@ -152,6 +152,212 @@ export type Database = {
           },
         ];
       };
+      attendance_events: {
+        Row: {
+          accuracy_m: number | null;
+          actor_user_id: string | null;
+          at: string;
+          company_id: string;
+          distance_m: number | null;
+          employee_id: string;
+          id: number;
+          kind: string;
+          latitude: number | null;
+          location_id: string | null;
+          longitude: number | null;
+          photo_path: string | null;
+          record_id: string;
+          request_id: string | null;
+          user_agent: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          accuracy_m?: number | null;
+          actor_user_id?: string | null;
+          at?: string;
+          company_id: string;
+          distance_m?: number | null;
+          employee_id: string;
+          id?: never;
+          kind: string;
+          latitude?: number | null;
+          location_id?: string | null;
+          longitude?: number | null;
+          photo_path?: string | null;
+          record_id: string;
+          request_id?: string | null;
+          user_agent?: string | null;
+        };
+        Update: {
+          accuracy_m?: number | null;
+          actor_user_id?: string | null;
+          at?: string;
+          company_id?: string;
+          distance_m?: number | null;
+          employee_id?: string;
+          id?: never;
+          kind?: string;
+          latitude?: number | null;
+          location_id?: string | null;
+          longitude?: number | null;
+          photo_path?: string | null;
+          record_id?: string;
+          request_id?: string | null;
+          user_agent?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_events_company_id_record_id_fkey";
+            columns: ["company_id", "record_id"];
+            isOneToOne: false;
+            referencedRelation: "attendance_records";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      attendance_notice_acceptances: {
+        Row: {
+          accepted_at: string;
+          company_id: string;
+          employee_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string;
+          company_id: string;
+          employee_id: string;
+          version: number;
+        };
+        Update: {
+          accepted_at?: string;
+          company_id?: string;
+          employee_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_notice_acceptances_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      attendance_records: {
+        Row: {
+          clock_in_at: string;
+          clock_out_at: string | null;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          employee_id: string;
+          flags: string[];
+          id: string;
+          in_location_id: string | null;
+          in_photo_path: string | null;
+          note: string | null;
+          out_location_id: string | null;
+          out_photo_path: string | null;
+          source: string;
+          status: string;
+          updated_at: string;
+          work_date: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          clock_in_at: string;
+          clock_out_at?: string | null;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id: string;
+          flags?: string[];
+          id?: string;
+          in_location_id?: string | null;
+          in_photo_path?: string | null;
+          note?: string | null;
+          out_location_id?: string | null;
+          out_photo_path?: string | null;
+          source?: string;
+          status?: string;
+          updated_at?: string;
+          work_date: string;
+        };
+        Update: {
+          clock_in_at?: string;
+          clock_out_at?: string | null;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id?: string;
+          flags?: string[];
+          id?: string;
+          in_location_id?: string | null;
+          in_photo_path?: string | null;
+          note?: string | null;
+          out_location_id?: string | null;
+          out_photo_path?: string | null;
+          source?: string;
+          status?: string;
+          updated_at?: string;
+          work_date?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_records_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "attendance_records_company_id_in_location_id_fkey";
+            columns: ["company_id", "in_location_id"];
+            isOneToOne: false;
+            referencedRelation: "work_locations";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "attendance_records_company_id_out_location_id_fkey";
+            columns: ["company_id", "out_location_id"];
+            isOneToOne: false;
+            referencedRelation: "work_locations";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      attendance_settings: {
+        Row: {
+          company_id: string;
+          max_accuracy_m: number;
+          require_photo: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          max_accuracy_m?: number;
+          require_photo?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          company_id?: string;
+          max_accuracy_m?: number;
+          require_photo?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_settings_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: true;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_logs: {
         Row: {
           action: string;
@@ -2878,6 +3084,7 @@ export type Database = {
     };
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: string };
+      accept_location_notice: { Args: { p_company: string }; Returns: undefined };
       acknowledge_job_description: {
         Args: { p_user_agent?: string; p_version: string };
         Returns: undefined;
@@ -2907,6 +3114,19 @@ export type Database = {
       cancel_scheduled_change: { Args: { p_company: string }; Returns: undefined };
       cancel_staff_setup: { Args: { p_setup: string }; Returns: undefined };
       change_to_lower_plan: { Args: { p_company: string; p_plan_code: string }; Returns: string };
+      clock_attendance: {
+        Args: {
+          p_accuracy: number;
+          p_action: string;
+          p_company: string;
+          p_lat: number;
+          p_lng: number;
+          p_photo_path?: string;
+          p_request_id: string;
+          p_user_agent?: string;
+        };
+        Returns: Json;
+      };
       complete_my_setup_item: { Args: { p_item: string }; Returns: undefined };
       create_checkout_invoice: {
         Args: {
@@ -2968,6 +3188,10 @@ export type Database = {
         }[];
       };
       reactivate_staff: { Args: { p_company: string; p_ids: string[] }; Returns: number };
+      record_attendance_manually: {
+        Args: { p_date: string; p_employee: string; p_in: string; p_note: string; p_out: string };
+        Returns: string;
+      };
       record_contract_signature: {
         Args: {
           p_code_verified_at: string;

@@ -222,18 +222,54 @@ export async function deleteHoliday(_prev: FormState, formData: FormData) {
 // ---------------------------------------------------------------------------
 // Work locations (approved places for attendance)
 // ---------------------------------------------------------------------------
-const workLocationSchema = z.object({
-  id: z
-    .uuid()
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  name: z.string().trim().min(1, "Enter a name.").max(100, "That name is too long."),
-  branchId: z
-    .uuid()
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  ...addressFields,
-});
+const workLocationSchema = z
+  .object({
+    id: z
+      .uuid()
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
+    name: z.string().trim().min(1, "Enter a name.").max(100, "That name is too long."),
+    branchId: z
+      .uuid()
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
+    ...addressFields,
+    latitude: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v ? Number(v) : null))
+      .pipe(
+        z.number({ error: "Enter a latitude between -90 and 90." }).min(-90).max(90).nullable(),
+      ),
+    longitude: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v ? Number(v) : null))
+      .pipe(
+        z
+          .number({ error: "Enter a longitude between -180 and 180." })
+          .min(-180)
+          .max(180)
+          .nullable(),
+      ),
+    radiusM: z.coerce
+      .number()
+      .int("Enter whole metres.")
+      .min(10, "Allow at least 10 metres.")
+      .max(5000, "Allow at most 5,000 metres.")
+      .default(100),
+  })
+  .superRefine((d, ctx) => {
+    if ((d.latitude === null) !== (d.longitude === null)) {
+      ctx.addIssue({
+        code: "custom",
+        path: [d.latitude === null ? "latitude" : "longitude"],
+        message: "Enter both latitude and longitude, or neither.",
+      });
+    }
+  });
 
 export async function saveWorkLocation(_prev: FormState, formData: FormData) {
   return workspaceAction({
@@ -246,6 +282,9 @@ export async function saveWorkLocation(_prev: FormState, formData: FormData) {
         name: data.name,
         branch_id: data.branchId ?? null,
         address: toAddress(data),
+        latitude: data.latitude,
+        longitude: data.longitude,
+        radius_m: data.latitude === null ? null : data.radiusM,
       };
       const { error } = data.id
         ? await supabase

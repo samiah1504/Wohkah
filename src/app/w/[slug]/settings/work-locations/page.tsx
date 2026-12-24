@@ -13,7 +13,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { can } from "@/lib/permissions";
-import { PRIMARY_FEATURES } from "@/lib/copy/features";
 import { workLocationPrompt } from "@/lib/upgrade";
 import { getWorkspaceAllowances } from "@/modules/billing/server/queries";
 import { asAddress, listBranches, listWorkLocations } from "@/modules/workspace/server/queries";
@@ -66,7 +65,7 @@ export default function WorkLocationsPage(props: PageProps<"/w/[slug]/settings/w
               <EmptyState
                 icon={<MapPinIcon />}
                 title="No work locations yet"
-                description={`Add the shop, office or site where your staff work${PRIMARY_FEATURES.find((f) => f.key === "attendance")?.available ? " and clock in." : ". Clock-in by location is coming soon."}`}
+                description="Add the shop, office or site where your staff work and clock in."
               />
             ) : (
               <Table>
@@ -75,6 +74,7 @@ export default function WorkLocationsPage(props: PageProps<"/w/[slug]/settings/w
                     <TableHead>Name</TableHead>
                     <TableHead className="hidden md:table-cell">Branch</TableHead>
                     <TableHead className="hidden md:table-cell">City</TableHead>
+                    <TableHead>Clock-in area</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -94,12 +94,27 @@ export default function WorkLocationsPage(props: PageProps<"/w/[slug]/settings/w
                         <TableCell className="hidden md:table-cell">
                           {address.city ?? "—"}
                         </TableCell>
+                        <TableCell>
+                          {w.latitude !== null ? (
+                            `Within ${w.radius_m} m`
+                          ) : (
+                            <Badge variant="warning">Point not set</Badge>
+                          )}
+                        </TableCell>
                         <TableCell className="text-right whitespace-nowrap">
                           {!w.archived_at ? (
                             <WorkLocationDialog
                               slug={slug}
                               branches={activeBranches}
-                              location={{ id: w.id, name: w.name, branch_id: w.branch_id, address }}
+                              location={{
+                                id: w.id,
+                                name: w.name,
+                                branch_id: w.branch_id,
+                                address,
+                                latitude: w.latitude,
+                                longitude: w.longitude,
+                                radius_m: w.radius_m,
+                              }}
                             />
                           ) : null}
                           {w.archived_at && atLimit ? null : (

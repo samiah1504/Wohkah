@@ -9,6 +9,7 @@ const SETTINGS_SECTIONS: { key: string; label: string; anyOf: Permission[] | nul
   { key: "company", label: "Business profile", anyOf: null },
   { key: "branches", label: "Branches", anyOf: ["branches.manage"] },
   { key: "work-locations", label: "Work locations", anyOf: ["work_locations.manage"] },
+  { key: "attendance", label: "Attendance", anyOf: ["attendance.manage"] },
   { key: "../members", label: "Team Access", anyOf: ["members.view"] },
   { key: "../roles", label: "Roles", anyOf: ["roles.view"] },
   { key: "holidays", label: "Holidays", anyOf: ["holidays.manage"] },

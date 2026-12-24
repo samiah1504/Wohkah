@@ -97,6 +97,32 @@ Server Actions in `src/modules/recruitment/server/apply.ts` rate-limit every cal
 honeypot field. Known limitation: a CV uploaded without the form being sent stays in storage
 unreferenced; a cleanup job is planned with the reminders work.
 
+### Attendance: clock in and out (Phase 4, 2026-12-24)
+
+- **The database decides.** `clock_attendance` (SECURITY DEFINER) works out the staff member from the
+  signed-in session, never from the browser, and checks: an active staff record, the `gps_clock_in`
+  feature, the current location notice accepted, a position with an accuracy no worse than the
+  business's threshold (default 100 m), and a haversine distance inside the radius of an approved work
+  location the staff member may use (none of another branch's). Outside, the attempt is refused and
+  nothing is stored. Staff can't clock in elsewhere (product owner decision, 2026-12-24); a manager with
+  `attendance.manage` records the time by hand, with a reason, and the record is marked as recorded by
+  hand. Managers can't record their own attendance.
+- **Duplicates.** One open record per staff member and one record per work day (unique indexes); the
+  phone sends a request id so a retried request is counted once; clock actions for a person are
+  serialised with a row lock.
+- **Spoofing (Phase 0 risk R-4).** GPS can be faked. The server flags readings rather than punishing:
+  a weak reading, the exact same coordinates in and out, a shift over 16 hours, and records left open
+  (closed hourly as "didn't clock out" after 20 hours). The product never claims the check is
+  tamper-proof. An optional photo at clock-in and clock-out (per business, off by default) is kept in
+  the private `attendance-photos` bucket, under `{company}/{staff}/`, readable only by the staff member
+  and people with `attendance.view` for them, through 5-minute links.
+- **Privacy.** Location is read only when the staff member taps Clock in or Clock out. The notice
+  (`src/lib/copy/attendance.ts`, version 1) is shown before the first clock-in and its acceptance is
+  stored per version (append-only). Stored per event: time, coordinates to 6 decimals, accuracy,
+  distance, work location, browser name. Attendance tables have no client write grants; reads follow
+  `app.can_see_attendance` (own record, or `attendance.view` for that person's branch). Events and
+  notice acceptances are append-only. The DPIA (section 5) is still due before this ships to customers.
+
 ## 1. Threat model (top concerns)
 
 | Threat | Control |

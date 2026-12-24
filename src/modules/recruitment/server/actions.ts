@@ -8,6 +8,7 @@ import { getTenant } from "@/lib/tenancy";
 import { can } from "@/lib/permissions";
 import { assertFeature, hasFeature } from "@/lib/entitlements";
 import { createClient } from "@/lib/supabase/server";
+import { zonedInstant } from "@/lib/dates";
 import type { FormState } from "@/lib/forms";
 import { CV_MAX_BYTES, CV_TYPES, STAGES, type ApplicantStage } from "@/lib/copy/recruitment";
 import {
@@ -25,23 +26,6 @@ import {
 
 const CV_BUCKET = "applicant-cvs";
 const slugOf = (formData: FormData) => encodeURIComponent(String(formData.get("slug") ?? ""));
-
-/** Local wall-clock date and time in the business's time zone, as an instant. */
-function zonedInstant(date: string, time: string, timeZone: string): string {
-  const guess = new Date(`${date}T${time}:00Z`);
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).formatToParts(guess);
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  const asLocal = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"));
-  return new Date(guess.getTime() - (asLocal - guess.getTime())).toISOString();
-}
 
 // ---------------------------------------------------------------------------
 // Job openings

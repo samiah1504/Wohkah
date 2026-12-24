@@ -5,6 +5,22 @@ All notable changes to WOHKAH are documented here. The format follows
 
 ## [Unreleased]
 
+### Attendance: clock in and out (Phase 4, 2026-12-24)
+
+#### Added
+- Approved work locations now have a map point and a distance allowed, set by standing at the place
+  and using the phone's location, or by typing the point.
+- Staff clock in and out from the staff portal on their phone. They can only clock in at an approved
+  work location: anywhere else they're told how far away they are. Before the first clock-in they
+  read and accept a notice on how their location is used. Their location is only checked when they
+  clock in or out.
+- Optional photo at clock-in and clock-out, switched on per business in Settings → Attendance, with
+  the location accuracy needed.
+- Who's at work today, for any day, with flags worth a look; each person's attendance by month with
+  a summary; and attendance recorded by hand by a manager, with a reason, for anyone who couldn't
+  clock in.
+- Records left open for 20 hours are closed as "didn't clock out".
+
 ### Reminders (Phase 3, 2026-12-21)
 
 #### Added

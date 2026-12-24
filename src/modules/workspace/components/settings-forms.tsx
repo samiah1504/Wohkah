@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { PencilIcon, PlusIcon } from "lucide-react";
+import { useActionState, useState } from "react";
+import { CrosshairIcon, MapIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, NativeSelect } from "@/components/ui/form-controls";
 import { ActionDialog } from "@/components/action-forms";
@@ -401,7 +401,109 @@ export function BranchDialog({
 // ---------------------------------------------------------------------------
 // Work locations
 // ---------------------------------------------------------------------------
-type WorkLocation = { id: string; name: string; branch_id: string | null; address: Address };
+type WorkLocation = {
+  id: string;
+  name: string;
+  branch_id: string | null;
+  address: Address;
+  latitude: number | null;
+  longitude: number | null;
+  radius_m: number | null;
+};
+
+/** Where the location is: a map point and how far from it staff may clock in. */
+function PointFields({ state, location }: { state: FormState; location?: WorkLocation }) {
+  const [lat, setLat] = useState(
+    state.values?.latitude ?? (location?.latitude != null ? String(location.latitude) : ""),
+  );
+  const [lng, setLng] = useState(
+    state.values?.longitude ?? (location?.longitude != null ? String(location.longitude) : ""),
+  );
+  const [status, setStatus] = useState<string | null>(null);
+  function useHere() {
+    if (!("geolocation" in navigator)) {
+      setStatus("This browser can't share its location. Enter the point by hand.");
+      return;
+    }
+    setStatus("Finding your location…");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setLat(p.coords.latitude.toFixed(6));
+        setLng(p.coords.longitude.toFixed(6));
+        setStatus(`Location found (accurate to about ${Math.round(p.coords.accuracy)} m).`);
+      },
+      () => setStatus("We couldn't get your location. Allow location access, or enter it by hand."),
+      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 0 },
+    );
+  }
+  const hasPoint = lat !== "" && lng !== "";
+  return (
+    <fieldset className="grid gap-3 rounded-lg border p-3">
+      <legend className="px-1 text-sm font-medium">Where staff clock in</legend>
+      <p className="text-muted-foreground text-xs">
+        Stand at the location and use your phone&apos;s location, or copy the point from a map.
+        Staff can clock in only within the distance you set.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={useHere}>
+          <CrosshairIcon /> Use my current location
+        </Button>
+        {hasPoint ? (
+          <Button type="button" variant="ghost" size="sm" asChild>
+            <a
+              href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MapIcon /> Check on a map
+            </a>
+          </Button>
+        ) : null}
+      </div>
+      {status ? (
+        <p className="text-muted-foreground text-xs" role="status">
+          {status}
+        </p>
+      ) : null}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Field label="Latitude" htmlFor="latitude" error={state.fieldErrors?.latitude}>
+          <Input
+            id="latitude"
+            name="latitude"
+            inputMode="decimal"
+            value={lat}
+            onChange={(e) => setLat(e.target.value)}
+            placeholder="6.601800"
+          />
+        </Field>
+        <Field label="Longitude" htmlFor="longitude" error={state.fieldErrors?.longitude}>
+          <Input
+            id="longitude"
+            name="longitude"
+            inputMode="decimal"
+            value={lng}
+            onChange={(e) => setLng(e.target.value)}
+            placeholder="3.351500"
+          />
+        </Field>
+        <Field
+          label="Distance allowed (metres)"
+          htmlFor="radiusM"
+          error={state.fieldErrors?.radiusM}
+        >
+          <Input
+            id="radiusM"
+            name="radiusM"
+            type="number"
+            min={10}
+            max={5000}
+            defaultValue={state.values?.radiusM ?? location?.radius_m ?? 100}
+          />
+        </Field>
+      </div>
+    </fieldset>
+  );
+}
 
 export function WorkLocationDialog({
   slug,
@@ -460,6 +562,7 @@ export function WorkLocationDialog({
               </NativeSelect>
             </Field>
           </div>
+          <PointFields state={state} location={location} />
           <AddressFields state={state} address={location?.address ?? {}} />
         </>
       )}
