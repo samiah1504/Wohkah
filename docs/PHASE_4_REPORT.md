@@ -80,9 +80,9 @@ attendance.
 |---|---|
 | Unit (`pnpm test`, includes the customer-language check) | 72 passed |
 | Database and RLS (local Postgres) | 159 passed, 2 skipped |
-| Database and RLS (CI, real Supabase Postgres) | CI_DB |
+| Database and RLS (CI, real Supabase Postgres) | Passed |
 | Typecheck, lint, production build | Passed |
-| End-to-end (CI): `attendance.spec.ts` and the existing suites | CI_E2E |
+| End-to-end (CI): `attendance.spec.ts` and the existing suites | All passed |
 
 New: `tests/db/attendance.test.ts` (8), `tests/db/schedules.test.ts` (6),
 `tests/unit/attendance.test.ts` (6), e2e `attendance.spec.ts` (two journeys on a phone and a desktop,
@@ -111,7 +111,9 @@ and desktop checks are listed in `docs/DEVICE_TEST_MATRIX.md` and have **not bee
 
 ## 8. CI
 
-CI_RUN
+GitHub Actions run 51673963920 (workflow_dispatch, commit 3536528): typecheck, lint, unit, build,
+database security tests on real Supabase Postgres, and the full end-to-end suite all passed. An
+earlier run (51671135140) found the settings save bug in §6, fixed in the next commit.
 
 ## 9. Recommended next step
 
