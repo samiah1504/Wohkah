@@ -61,6 +61,23 @@ export function userMessageFor(
   }
 
   const known: Record<string, string> = {
+    already_on_break: "You're already on a break.",
+    not_on_break: "You're not on a break.",
+    shift_not_found: "That shift no longer exists.",
+    shift_not_yours: "You can only offer your own shifts.",
+    shift_not_swappable: "Only upcoming working shifts can be swapped.",
+    colleague_not_found: "Choose a colleague who uses the staff portal.",
+    swap_already_requested: "There's already a swap request open for this shift.",
+    swap_not_found: "That swap request isn't available.",
+    swap_already_answered: "This swap request has already been answered.",
+    swap_clash:
+      "One of them already has a shift that day, so the swap can't go ahead. Change the roster first.",
+    correction_pending:
+      "You've already asked for a correction for that day. Wait for a manager to answer it.",
+    correction_while_open:
+      "You're still clocked in that day. Clock out first, then ask for a correction.",
+    correction_not_found: "That correction request isn't available.",
+    correction_decided: "This correction request has already been answered.",
     location_notice_required: "Please read and accept the location notice before you clock in.",
     location_missing:
       "We couldn't read your location. Allow location access for this site in your browser and try again.",
@@ -89,6 +106,8 @@ export function userMessageFor(
     "access to this applicant": "You don't have access to this applicant.",
     "Use Hire to hire": "Use the Hire button to hire an applicant.",
     applicants_one_per_email: "Someone with this email address has already applied for this job.",
+    "feature_not_in_plan:full_attendance":
+      "Work schedules, breaks and corrections are available on the Starter plan and above. Upgrade from Settings → Subscription.",
     "feature_not_in_plan:recruitment":
       "Hiring is available on the Growth plan and above. Upgrade from Settings → Subscription.",
     form_not_found: "That form isn't available any more.",

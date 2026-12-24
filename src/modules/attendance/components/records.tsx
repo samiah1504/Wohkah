@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table";
 import { formatDate } from "@/lib/dates";
 import { ATTENDANCE_COPY, FLAG_LABELS, RECORD_STATUS, durationLabel } from "@/lib/copy/attendance";
-import type { AttendanceRecord, MonthSummary } from "../lib";
+import { workedMs, type AttendanceRecord, type MonthSummary } from "../lib";
 
 export function timeIn(iso: string | null, timeZone: string) {
   if (!iso) return "—";
@@ -22,14 +22,7 @@ export function timeIn(iso: string | null, timeZone: string) {
   });
 }
 
-export function recordDuration(r: AttendanceRecord, now = Date.now()) {
-  const end = r.clock_out_at
-    ? new Date(r.clock_out_at).getTime()
-    : r.status === "open"
-      ? now
-      : null;
-  return end === null ? null : end - new Date(r.clock_in_at).getTime();
-}
+export const recordDuration = workedMs;
 
 export function StatusBadge({ record }: { record: AttendanceRecord }) {
   const s = RECORD_STATUS[record.status] ?? { label: record.status, variant: "neutral" as const };
@@ -39,14 +32,18 @@ export function StatusBadge({ record }: { record: AttendanceRecord }) {
 export function Flags({ record }: { record: AttendanceRecord }) {
   return (
     <span className="flex flex-wrap gap-1">
-      {record.source === "manual" ? (
+      {record.source === "manual" || record.source === "correction" ? (
         <Badge variant="neutral">{ATTENDANCE_COPY.manualBadge}</Badge>
       ) : null}
       {record.flags
         .filter((f) => f !== "missed_clock_out")
         .map((f) => (
-          <Badge key={f} variant="warning">
-            {FLAG_LABELS[f] ?? f}
+          <Badge key={f} variant={f === "corrected" ? "neutral" : "warning"}>
+            {f === "late" && record.late_minutes
+              ? `Late ${durationLabel(record.late_minutes * 60_000)}`
+              : f === "left_early" && record.early_minutes
+                ? `Left ${durationLabel(record.early_minutes * 60_000)} early`
+                : (FLAG_LABELS[f] ?? f)}
           </Badge>
         ))}
     </span>
@@ -96,12 +93,20 @@ export function MonthNav({
   );
 }
 
-export function SummaryCards({ summary }: { summary: MonthSummary }) {
+export function SummaryCards({
+  summary,
+  withSchedule = false,
+}: {
+  summary: MonthSummary;
+  withSchedule?: boolean;
+}) {
   const items = [
     { label: "Days worked", value: String(summary.daysWorked) },
     { label: "Hours worked", value: durationLabel(summary.totalMs) },
     { label: "Average day", value: summary.averageMs ? durationLabel(summary.averageMs) : "—" },
-    { label: "Didn't clock out", value: String(summary.missedClockOut) },
+    withSchedule
+      ? { label: "Late arrivals", value: String(summary.lateDays) }
+      : { label: "Didn't clock out", value: String(summary.missedClockOut) },
   ];
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

@@ -1,11 +1,23 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { CameraIcon, LoaderCircleIcon, LogInIcon, LogOutIcon, MapPinIcon } from "lucide-react";
+import {
+  CameraIcon,
+  CoffeeIcon,
+  LoaderCircleIcon,
+  LogInIcon,
+  LogOutIcon,
+  MapPinIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/display";
 import { ATTENDANCE_COPY, LOCATION_NOTICE } from "@/lib/copy/attendance";
-import { acceptLocationNotice, clockAttendance, prepareClockPhoto } from "../server/actions";
+import {
+  acceptLocationNotice,
+  clockAttendance,
+  prepareClockPhoto,
+  takeBreak,
+} from "../server/actions";
 
 export function LocationNotice({ slug }: { slug: string }) {
   const [pending, start] = useTransition();
@@ -212,6 +224,47 @@ export function ClockButton({
         {error ? <Alert variant="destructive">{error}</Alert> : null}
         {done ? <Alert variant="success">{done}</Alert> : null}
       </div>
+    </div>
+  );
+}
+
+export function BreakButton({ slug, onBreak }: { slug: string; onBreak: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const requestId = useRef<string | null>(null);
+  async function go() {
+    setError(null);
+    setBusy(true);
+    requestId.current ??= crypto.randomUUID();
+    try {
+      const pos = await currentPosition();
+      const r = await takeBreak({
+        slug,
+        action: onBreak ? "end" : "start",
+        latitude: pos.latitude,
+        longitude: pos.longitude,
+        accuracy: pos.accuracy,
+        requestId: requestId.current,
+      });
+      requestId.current = null;
+      if (!r.ok) setError(r.message);
+    } catch (err) {
+      setError(
+        err instanceof Error && !/fetch|network/i.test(err.message)
+          ? err.message
+          : "We couldn't reach WOHKAH. Check your connection and try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="grid gap-2">
+      <Button variant="outline" disabled={busy} onClick={go}>
+        {busy ? <LoaderCircleIcon className="animate-spin" /> : <CoffeeIcon />}
+        {onBreak ? "End break" : "Start a break"}
+      </Button>
+      {error ? <Alert variant="destructive">{error}</Alert> : null}
     </div>
   );
 }

@@ -12,6 +12,9 @@ export const ATTENDANCE_COPY = {
   todayTitle: "Who's at work today",
   reassurance: "Your location is only checked when you clock in or out.",
   manualBadge: "Recorded by hand",
+  schedulesTitle: "Work schedules",
+  shiftsTitle: "My shifts",
+  correctionsTitle: "Attendance corrections",
 } as const;
 
 /** The location notice shown before the first clock-in. */
@@ -43,7 +46,34 @@ export const FLAG_LABELS: Record<string, string> = {
   same_position: "Exact same spot in and out",
   long_shift: "Over 16 hours",
   missed_clock_out: "Didn't clock out",
+  late: "Late",
+  left_early: "Left early",
+  unscheduled: "Not scheduled to work",
+  corrected: "Corrected",
 };
+
+export const SWAP_STATUS: Record<
+  string,
+  { label: string; variant: "info" | "success" | "warning" | "neutral" }
+> = {
+  with_colleague: { label: "Waiting for your colleague", variant: "info" },
+  with_manager: { label: "Waiting for a manager", variant: "info" },
+  approved: { label: "Approved", variant: "success" },
+  declined: { label: "Declined", variant: "warning" },
+  cancelled: { label: "Cancelled", variant: "neutral" },
+};
+
+export const CORRECTION_STATUS: Record<
+  string,
+  { label: string; variant: "info" | "success" | "warning" | "neutral" }
+> = {
+  pending: { label: "Waiting for a manager", variant: "info" },
+  approved: { label: "Approved", variant: "success" },
+  declined: { label: "Declined", variant: "warning" },
+  cancelled: { label: "Cancelled", variant: "neutral" },
+};
+
+export const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 export const FLAG_HINT =
   "Flags point out things worth a look. They don't mean anything is wrong, and location checks can't rule out every trick, so talk to the person before acting.";

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TenantPage } from "@/components/shell/tenant-page";
+import { hasFeature } from "@/lib/entitlements";
 import { getAttendanceSettings } from "@/modules/attendance/server/queries";
 import { AttendanceSettingsForm } from "@/modules/attendance/components/manage";
 
@@ -20,6 +21,7 @@ export default function AttendanceSettingsPage(props: PageProps<"/w/[slug]/setti
               slug={ctx.company.slug}
               requirePhoto={settings.requirePhoto}
               maxAccuracyM={settings.maxAccuracyM}
+              graceMinutes={hasFeature(ctx, "full_attendance") ? settings.graceMinutes : null}
             />
           </div>
         );

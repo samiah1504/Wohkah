@@ -195,7 +195,10 @@ export const FEATURE_INFO: Record<
   advanced_onboarding: { label: "Full new staff setup", available: true },
   digital_contracts: { label: "Digital employment contracts and signatures", available: true },
   job_descriptions: { label: "Job descriptions and responsibilities", available: true },
-  full_attendance: { label: "Full GPS attendance with approved work locations", available: false },
+  full_attendance: {
+    label: "Work schedules, shifts, breaks, late arrivals and attendance corrections",
+    available: false,
+  },
   full_salaries: { label: "Full salary management", available: false },
   salary_advances: { label: "Salary advances and deductions", available: false },
   salary_slips: { label: "Salary slips and salary reports", available: false },

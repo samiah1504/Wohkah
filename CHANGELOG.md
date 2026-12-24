@@ -5,6 +5,20 @@ All notable changes to WOHKAH are documented here. The format follows
 
 ## [Unreleased]
 
+### Attendance: work schedules, breaks and corrections (Phase 4, 2026-12-24)
+
+#### Added
+- Starter plan and above: regular working hours for each staff member (or the business's hours),
+  and a weekly roster where a shift or day off replaces someone's regular hours for that day.
+- Shift swaps: a staff member offers a shift to a colleague, the colleague agrees, then a manager
+  approves and the roster updates.
+- Breaks, started and ended at an approved work location; break time is taken off time worked.
+- Late arrivals, leaving early and overtime worked out from the schedule, with a grace period set in
+  Settings → Attendance. Who's at work today shows who is expected but not in yet, or absent.
+- Correction requests: staff who forgot to clock in or out ask for the right times; a manager
+  approves and the record is marked as corrected.
+- Attendance download (CSV) for up to three months.
+
 ### Attendance: clock in and out (Phase 4, 2026-12-24)
 
 #### Added

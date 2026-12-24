@@ -13,6 +13,12 @@ export type AttendanceRecord = {
   note: string | null;
   in_photo_path: string | null;
   out_photo_path: string | null;
+  late_minutes?: number | null;
+  early_minutes?: number | null;
+  overtime_minutes?: number | null;
+  break_minutes?: number;
+  expected_start?: string | null;
+  expected_end?: string | null;
 };
 
 export type MonthSummary = {
@@ -22,14 +28,24 @@ export type MonthSummary = {
   manual: number;
   missedClockOut: number;
   flagged: number;
+  lateDays: number;
+  overtimeMinutes: number;
 };
+
+/** Time worked on a record, less breaks; still running when clocked in. */
+export function workedMs(r: AttendanceRecord, now = Date.now()): number | null {
+  const end = r.clock_out_at
+    ? new Date(r.clock_out_at).getTime()
+    : r.status === "open"
+      ? now
+      : null;
+  if (end === null) return null;
+  return Math.max(0, end - new Date(r.clock_in_at).getTime() - (r.break_minutes ?? 0) * 60_000);
+}
 
 export function summarise(records: AttendanceRecord[]): MonthSummary {
   const closed = records.filter((r) => r.clock_out_at);
-  const totalMs = closed.reduce(
-    (sum, r) => sum + (new Date(r.clock_out_at!).getTime() - new Date(r.clock_in_at).getTime()),
-    0,
-  );
+  const totalMs = closed.reduce((sum, r) => sum + (workedMs(r) ?? 0), 0);
   return {
     daysWorked: records.length,
     totalMs,
@@ -37,6 +53,8 @@ export function summarise(records: AttendanceRecord[]): MonthSummary {
     manual: records.filter((r) => r.source === "manual").length,
     missedClockOut: records.filter((r) => r.status === "missed_clock_out").length,
     flagged: records.filter((r) => r.flags.length > 0).length,
+    lateDays: records.filter((r) => r.flags.includes("late")).length,
+    overtimeMinutes: records.reduce((sum, r) => sum + (r.overtime_minutes ?? 0), 0),
   };
 }
 
@@ -51,4 +69,22 @@ export function shiftMonth(month: string, by: number) {
   const [y, m] = month.split("-").map(Number) as [number, number];
   const d = new Date(Date.UTC(y, m - 1 + by, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/** YYYY-MM-DD plus n days. */
+export function addDays(date: string, n: number) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The Monday of the week a date falls in. */
+export function weekStart(date: string) {
+  const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return addDays(date, dow === 0 ? -6 : 1 - dow);
+}
+
+/** "08:00:00" → "08:00". */
+export function hhmm(time: string | null | undefined) {
+  return time ? time.slice(0, 5) : "";
 }

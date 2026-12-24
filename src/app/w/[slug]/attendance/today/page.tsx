@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { UsersIcon } from "lucide-react";
+import { DownloadIcon, UsersIcon } from "lucide-react";
 import { TenantPage } from "@/components/shell/tenant-page";
 import { PageHeader } from "@/components/shell/page-header";
 import { Badge, Card, CardContent, EmptyState } from "@/components/ui/display";
@@ -16,8 +16,9 @@ import {
 } from "@/components/ui/table";
 import { can } from "@/lib/permissions";
 import { ATTENDANCE_COPY, FLAG_HINT, durationLabel } from "@/lib/copy/attendance";
-import { formatDate, todayIn } from "@/lib/dates";
-import { dayBoard, locationNames } from "@/modules/attendance/server/queries";
+import { formatDate, msUntil, todayIn } from "@/lib/dates";
+import { dayBoard, expectedDays, locationNames } from "@/modules/attendance/server/queries";
+import { hasFeature } from "@/lib/entitlements";
 import {
   Flags,
   StatusBadge,
@@ -40,7 +41,20 @@ export default function TodayPage(props: PageProps<"/w/[slug]/attendance/today">
             ? sp.date
             : today;
         const slug = ctx.company.slug;
-        const [board, locations] = await Promise.all([dayBoard(ctx, date), locationNames(ctx)]);
+        const scheduling = hasFeature(ctx, "full_attendance");
+        const [board, locations, expected] = await Promise.all([
+          dayBoard(ctx, date),
+          locationNames(ctx),
+          scheduling ? expectedDays(ctx, date, date) : Promise.resolve([]),
+        ]);
+        const expectedOf = new Map(expected.map((e) => [e.employee_id, e]));
+        // Expected today but not in: absent once the day is over, otherwise late once past their start.
+        const missing = (id: string) => {
+          const e = expectedOf.get(id);
+          if (!e?.scheduled || !e.starts_at) return null;
+          if (date < today) return "Absent";
+          return msUntil(e.starts_at) < 0 ? "Not in yet" : null;
+        };
         const atWork = board.filter((b) => b.record?.status === "open").length;
         const came = board.filter((b) => b.record).length;
         const flagged = board.filter((b) => b.record && b.record.flags.length > 0).length;
@@ -57,9 +71,18 @@ export default function TodayPage(props: PageProps<"/w/[slug]/attendance/today">
               }
               description="Who clocked in, when, and where."
               actions={
-                canManage ? (
-                  <ManualRecordDialog slug={slug} staff={others} date={date} />
-                ) : undefined
+                <span className="flex flex-wrap gap-2">
+                  {scheduling ? (
+                    <Button variant="outline" asChild>
+                      <a
+                        href={`/w/${slug}/attendance/export?from=${date.slice(0, 7)}-01&to=${date}`}
+                      >
+                        <DownloadIcon /> Download this month
+                      </a>
+                    </Button>
+                  ) : null}
+                  {canManage ? <ManualRecordDialog slug={slug} staff={others} date={date} /> : null}
+                </span>
               }
             />
             <div className="grid gap-4">
@@ -154,6 +177,12 @@ export default function TodayPage(props: PageProps<"/w/[slug]/attendance/today">
                               </span>
                             ) : b.status === "on_leave" ? (
                               <Badge variant="neutral">On leave</Badge>
+                            ) : missing(b.id) ? (
+                              <Badge variant="warning">{missing(b.id)}</Badge>
+                            ) : scheduling &&
+                              expectedOf.get(b.id) &&
+                              !expectedOf.get(b.id)!.scheduled ? (
+                              <Badge variant="neutral">Day off</Badge>
                             ) : (
                               <Badge variant="outline">Not clocked in</Badge>
                             )}

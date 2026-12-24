@@ -151,6 +151,15 @@ export function navigationFor(ctx: NavContext): NavSection[] {
           ),
           item(
             {
+              key: "my-shifts",
+              label: "My shifts",
+              description: "When you're expected at work, and shift swaps.",
+              href: `${base}/attendance/shifts`,
+            },
+            { live: featureLive("shifts") },
+          ),
+          item(
+            {
               key: "leave",
               label: "Leave requests",
               description: "Ask for leave and see your balance.",
@@ -290,6 +299,26 @@ export function navigationFor(ctx: NavContext): NavSection[] {
         group: "Attendance and leave",
       },
       { allowed: can("attendance.view"), live: featureLive("attendance") },
+    ),
+    item(
+      {
+        key: "schedules",
+        label: "Work schedules",
+        description: "Working hours, the weekly roster and shift swaps.",
+        href: `${base}/attendance/schedules`,
+        group: "Attendance and leave",
+      },
+      { allowed: can("attendance.view"), live: featureLive("shifts") },
+    ),
+    item(
+      {
+        key: "corrections",
+        label: "Attendance corrections",
+        description: "Staff asking to fix a missed or wrong clock-in.",
+        href: `${base}/attendance/corrections`,
+        group: "Attendance and leave",
+      },
+      { allowed: can("attendance.view"), live: featureLive("shifts") },
     ),
     item(
       {

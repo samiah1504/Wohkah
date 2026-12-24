@@ -110,10 +110,13 @@ export function AttendanceSettingsForm({
   slug,
   requirePhoto,
   maxAccuracyM,
+  graceMinutes,
 }: {
   slug: string;
   requirePhoto: boolean;
   maxAccuracyM: number;
+  /** Shown on Starter and above, where late arrivals are flagged. */
+  graceMinutes: number | null;
 }) {
   const [state, action] = useActionState(saveAttendanceSettings, initialFormState);
   useSuccessToast(state);
@@ -154,6 +157,25 @@ export function AttendanceSettingsForm({
           {...errorProps(state, "maxAccuracyM")}
         />
       </Field>
+      {graceMinutes !== null ? (
+        <Field
+          label="Minutes before someone counts as late"
+          htmlFor="lateGraceMinutes"
+          hint="Arriving within this many minutes of their start time, or leaving this close to their end time, isn't flagged."
+          error={state.fieldErrors?.lateGraceMinutes}
+        >
+          <Input
+            id="lateGraceMinutes"
+            name="lateGraceMinutes"
+            type="number"
+            min={0}
+            max={120}
+            className="max-w-32"
+            defaultValue={state.values?.lateGraceMinutes ?? graceMinutes}
+            {...errorProps(state, "lateGraceMinutes")}
+          />
+        </Field>
+      ) : null}
       <div>
         <SubmitButton>Save settings</SubmitButton>
       </div>

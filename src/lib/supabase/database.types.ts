@@ -152,6 +152,96 @@ export type Database = {
           },
         ];
       };
+      attendance_breaks: {
+        Row: {
+          company_id: string;
+          employee_id: string;
+          ended_at: string | null;
+          id: string;
+          record_id: string;
+          started_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          employee_id: string;
+          ended_at?: string | null;
+          id?: string;
+          record_id: string;
+          started_at?: string;
+        };
+        Update: {
+          company_id?: string;
+          employee_id?: string;
+          ended_at?: string | null;
+          id?: string;
+          record_id?: string;
+          started_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_breaks_company_id_record_id_fkey";
+            columns: ["company_id", "record_id"];
+            isOneToOne: false;
+            referencedRelation: "attendance_records";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      attendance_corrections: {
+        Row: {
+          clock_in_at: string;
+          clock_out_at: string | null;
+          company_id: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          employee_id: string;
+          id: string;
+          reason: string;
+          status: string;
+          work_date: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          clock_in_at: string;
+          clock_out_at?: string | null;
+          company_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          employee_id: string;
+          id?: string;
+          reason: string;
+          status?: string;
+          work_date: string;
+        };
+        Update: {
+          clock_in_at?: string;
+          clock_out_at?: string | null;
+          company_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          employee_id?: string;
+          id?: string;
+          reason?: string;
+          status?: string;
+          work_date?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_corrections_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
       attendance_events: {
         Row: {
           accuracy_m: number | null;
@@ -247,19 +337,25 @@ export type Database = {
       };
       attendance_records: {
         Row: {
+          break_minutes: number;
           clock_in_at: string;
           clock_out_at: string | null;
           company_id: string;
           created_at: string;
           created_by: string | null;
+          early_minutes: number | null;
           employee_id: string;
+          expected_end: string | null;
+          expected_start: string | null;
           flags: string[];
           id: string;
           in_location_id: string | null;
           in_photo_path: string | null;
+          late_minutes: number | null;
           note: string | null;
           out_location_id: string | null;
           out_photo_path: string | null;
+          overtime_minutes: number | null;
           source: string;
           status: string;
           updated_at: string;
@@ -267,38 +363,50 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          break_minutes?: number;
           clock_in_at: string;
           clock_out_at?: string | null;
           company_id: string;
           created_at?: string;
           created_by?: string | null;
+          early_minutes?: number | null;
           employee_id: string;
+          expected_end?: string | null;
+          expected_start?: string | null;
           flags?: string[];
           id?: string;
           in_location_id?: string | null;
           in_photo_path?: string | null;
+          late_minutes?: number | null;
           note?: string | null;
           out_location_id?: string | null;
           out_photo_path?: string | null;
+          overtime_minutes?: number | null;
           source?: string;
           status?: string;
           updated_at?: string;
           work_date: string;
         };
         Update: {
+          break_minutes?: number;
           clock_in_at?: string;
           clock_out_at?: string | null;
           company_id?: string;
           created_at?: string;
           created_by?: string | null;
+          early_minutes?: number | null;
           employee_id?: string;
+          expected_end?: string | null;
+          expected_start?: string | null;
           flags?: string[];
           id?: string;
           in_location_id?: string | null;
           in_photo_path?: string | null;
+          late_minutes?: number | null;
           note?: string | null;
           out_location_id?: string | null;
           out_photo_path?: string | null;
+          overtime_minutes?: number | null;
           source?: string;
           status?: string;
           updated_at?: string;
@@ -331,6 +439,7 @@ export type Database = {
       attendance_settings: {
         Row: {
           company_id: string;
+          late_grace_minutes: number;
           max_accuracy_m: number;
           require_photo: boolean;
           updated_at: string;
@@ -338,12 +447,14 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           company_id: string;
+          late_grace_minutes?: number;
           max_accuracy_m?: number;
           require_photo?: boolean;
           updated_at?: string;
         };
         Update: {
           company_id?: string;
+          late_grace_minutes?: number;
           max_accuracy_m?: number;
           require_photo?: boolean;
           updated_at?: string;
@@ -2563,6 +2674,142 @@ export type Database = {
           },
         ];
       };
+      shift_swap_requests: {
+        Row: {
+          colleague_answered_at: string | null;
+          colleague_id: string;
+          colleague_shift_id: string | null;
+          company_id: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          id: string;
+          reason: string | null;
+          requester_id: string;
+          shift_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          colleague_answered_at?: string | null;
+          colleague_id: string;
+          colleague_shift_id?: string | null;
+          company_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          reason?: string | null;
+          requester_id: string;
+          shift_id: string;
+          status?: string;
+        };
+        Update: {
+          colleague_answered_at?: string | null;
+          colleague_id?: string;
+          colleague_shift_id?: string | null;
+          company_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          id?: string;
+          reason?: string | null;
+          requester_id?: string;
+          shift_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shift_swap_requests_company_id_colleague_id_fkey";
+            columns: ["company_id", "colleague_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "shift_swap_requests_company_id_colleague_shift_id_fkey";
+            columns: ["company_id", "colleague_shift_id"];
+            isOneToOne: false;
+            referencedRelation: "shifts";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "shift_swap_requests_company_id_requester_id_fkey";
+            columns: ["company_id", "requester_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "shift_swap_requests_company_id_shift_id_fkey";
+            columns: ["company_id", "shift_id"];
+            isOneToOne: false;
+            referencedRelation: "shifts";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      shifts: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          day_off: boolean;
+          employee_id: string;
+          end_time: string | null;
+          id: string;
+          location_id: string | null;
+          note: string | null;
+          start_time: string | null;
+          updated_at: string;
+          work_date: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          day_off?: boolean;
+          employee_id: string;
+          end_time?: string | null;
+          id?: string;
+          location_id?: string | null;
+          note?: string | null;
+          start_time?: string | null;
+          updated_at?: string;
+          work_date: string;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          day_off?: boolean;
+          employee_id?: string;
+          end_time?: string | null;
+          id?: string;
+          location_id?: string | null;
+          note?: string | null;
+          start_time?: string | null;
+          updated_at?: string;
+          work_date?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shifts_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "shifts_company_id_location_id_fkey";
+            columns: ["company_id", "location_id"];
+            isOneToOne: false;
+            referencedRelation: "work_locations";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
       staff_setup_items: {
         Row: {
           company_id: string;
@@ -2716,6 +2963,42 @@ export type Database = {
             columns: ["company_id", "template_id"];
             isOneToOne: false;
             referencedRelation: "setup_templates";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      staff_work_hours: {
+        Row: {
+          company_id: string;
+          employee_id: string;
+          end_time: string;
+          start_time: string;
+          updated_at: string;
+          working_days: number[];
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          employee_id: string;
+          end_time: string;
+          start_time: string;
+          updated_at?: string;
+          working_days: number[];
+        };
+        Update: {
+          company_id?: string;
+          employee_id?: string;
+          end_time?: string;
+          start_time?: string;
+          updated_at?: string;
+          working_days?: number[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_work_hours_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
             referencedColumns: ["company_id", "id"];
           },
         ];
@@ -3089,6 +3372,7 @@ export type Database = {
         Args: { p_user_agent?: string; p_version: string };
         Returns: undefined;
       };
+      answer_shift_swap: { Args: { p_accept: boolean; p_request: string }; Returns: undefined };
       apply_verified_payment: {
         Args: {
           p_amount_minor: number;
@@ -3108,10 +3392,23 @@ export type Database = {
         Args: { p_employee_ids: string[]; p_job_description: string };
         Returns: number;
       };
+      attendance_break: {
+        Args: {
+          p_accuracy: number;
+          p_action: string;
+          p_company: string;
+          p_lat: number;
+          p_lng: number;
+          p_request_id: string;
+        };
+        Returns: Json;
+      };
+      cancel_attendance_correction: { Args: { p_id: string }; Returns: undefined };
       cancel_contract: { Args: { p_contract: string; p_reason?: string }; Returns: undefined };
       cancel_form_assignment: { Args: { p_assignment: string }; Returns: undefined };
       cancel_interview: { Args: { p_interview: string }; Returns: undefined };
       cancel_scheduled_change: { Args: { p_company: string }; Returns: undefined };
+      cancel_shift_swap: { Args: { p_request: string }; Returns: undefined };
       cancel_staff_setup: { Args: { p_setup: string }; Returns: undefined };
       change_to_lower_plan: { Args: { p_company: string; p_plan_code: string }; Returns: string };
       clock_attendance: {
@@ -3149,6 +3446,22 @@ export type Database = {
           p_timezone?: string;
         };
         Returns: string;
+      };
+      decide_attendance_correction: {
+        Args: { p_approve: boolean; p_id: string; p_note: string };
+        Returns: undefined;
+      };
+      decide_shift_swap: { Args: { p_approve: boolean; p_request: string }; Returns: undefined };
+      expected_days: {
+        Args: { p_company: string; p_from: string; p_to: string };
+        Returns: {
+          employee_id: string;
+          ends_at: string;
+          scheduled: boolean;
+          source: string;
+          starts_at: string;
+          work_date: string;
+        }[];
       };
       hire_applicant: {
         Args: { p_applicant: string; p_job_title: string; p_start_date: string };
@@ -3216,6 +3529,14 @@ export type Database = {
       };
       refresh_subscription: { Args: { p_company: string }; Returns: undefined };
       refresh_workspace_subscription: { Args: { p_slug: string }; Returns: undefined };
+      request_attendance_correction: {
+        Args: { p_company: string; p_date: string; p_in: string; p_out: string; p_reason: string };
+        Returns: string;
+      };
+      request_shift_swap: {
+        Args: { p_colleague: string; p_colleague_shift: string; p_reason: string; p_shift: string };
+        Returns: string;
+      };
       review_form_response: {
         Args: { p_approve: boolean; p_assignment: string; p_note?: string };
         Returns: undefined;
@@ -3276,6 +3597,13 @@ export type Database = {
           p_plan_code: string;
         };
         Returns: Json;
+      };
+      swap_colleagues: {
+        Args: { p_company: string };
+        Returns: {
+          full_name: string;
+          id: string;
+        }[];
       };
       trial_eligibility: {
         Args: { p_company: string };

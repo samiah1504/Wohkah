@@ -13,6 +13,7 @@ import {
   latestEmailLink,
   login,
   newSession,
+  setPlanFor,
 } from "./helpers";
 
 test.use({ actionTimeout: 15_000, navigationTimeout: 20_000 });
@@ -145,6 +146,78 @@ test("a staff member clocks in only at the work location, and the owner sees it"
   await page.getByLabel(/Ask for a photo when staff clock in and out/).check();
   await page.getByRole("button", { name: "Save settings" }).click();
   await expectToast(page, "Attendance settings saved.");
+
+  expect(issues).toEqual([]);
+});
+
+test("Starter: a staff member asks for a correction, the owner approves it and sets a shift", async ({
+  browser,
+}) => {
+  test.setTimeout(150_000);
+  const issues: string[] = [];
+  const owner = await createConfirmedUser("Roster Owner");
+  const person = await createConfirmedUser("Kemi Roster");
+  const slug = await createWorkspaceAs(owner.email, "Kemi Kitchen Ltd");
+  await setPlanFor(slug, "starter");
+  const page = await newSession(browser);
+  await login(page, owner.email);
+
+  await ready(page, `/w/${slug}/staff/new`);
+  await page.getByLabel("First name").fill("Kemi");
+  await page.getByLabel("Last name").fill("Roster");
+  await page.getByLabel("Email address").fill(person.email);
+  await page.getByRole("button", { name: "Add staff member" }).click();
+  await expect(page.getByText("Kemi Roster has been added.")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Invite to staff portal" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Send invitation" }).click();
+  await expect(page.getByText(`Invitation sent to ${person.email}.`)).toBeVisible();
+  const invite = await latestEmailLink(person.email, "/invite/");
+  const phone = await newSession(browser, { ...devices["Pixel 7"] });
+  await login(phone, person.email);
+  await phone.goto(new URL(invite).pathname);
+  await phone.getByRole("button", { name: /Accept and join/ }).click();
+  await phone.waitForURL(new RegExp(`/w/${slug}$`));
+
+  // The staff member forgot to clock in today.
+  await ready(phone, `/w/${slug}/attendance/history`);
+  await phone.getByRole("button", { name: "Ask for a correction" }).click();
+  const ask = phone.getByRole("dialog");
+  await ask.getByLabel("Clock in").fill("00:00");
+  await ask.getByLabel("Clock out").fill("00:01");
+  await ask.getByLabel("What happened").fill("My phone died before I could clock in");
+  await ask.getByRole("button", { name: "Send to my manager" }).click();
+  await expectToast(phone, "Correction sent to your manager.");
+  await expect(phone.getByText("Waiting for a manager")).toBeVisible();
+  issues.push(...(await languageIssues(phone)));
+
+  await ready(page, `/w/${slug}/attendance/corrections`);
+  const request = page.getByRole("listitem").filter({ hasText: "Kemi Roster" });
+  await expect(request.getByText("My phone died before I could clock in")).toBeVisible();
+  await capture(page, "attendance-corrections");
+  issues.push(...(await languageIssues(page)));
+  await request.getByRole("button", { name: "Approve" }).click();
+  await expectToast(page, "Correction approved. The record is updated.");
+
+  await ready(phone, `/w/${slug}/attendance/history`);
+  await expect(phone.getByRole("main").getByText("Corrected").first()).toBeVisible();
+
+  // The owner puts a shift on the roster for Sunday this week.
+  await ready(page, `/w/${slug}/attendance/schedules`);
+  issues.push(...(await languageIssues(page)));
+  await page.getByRole("button", { name: /^Shift for Kemi Roster on Sunday/ }).click();
+  const shift = page.getByRole("dialog");
+  await shift.getByLabel("Starts").fill("09:00");
+  await shift.getByLabel("Ends").fill("13:00");
+  await shift.getByRole("button", { name: "Save shift" }).click();
+  await expectToast(page, "Shift saved.");
+  await expect(page.getByRole("main").getByText("09:00–13:00")).toBeVisible();
+  await capture(page, "attendance-schedules");
+
+  await ready(phone, `/w/${slug}/attendance/shifts`);
+  await expect(phone.getByText("09:00–13:00")).toBeVisible();
+  await capture(phone, "attendance-shifts");
+  issues.push(...(await languageIssues(phone)));
 
   expect(issues).toEqual([]);
 });
