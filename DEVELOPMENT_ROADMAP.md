@@ -105,6 +105,14 @@ descriptions with acknowledgement, onboarding progress, and reminders (first use
 **Acceptance:** as in the master prompt. Signed documents are immutable and hash-verified.
 
 ## Phase 4 — GPS attendance and shift scheduling
+
+**Status: built (2026-12-24).** See `docs/PHASE_4_REPORT.md`. Decisions: staff can only clock in at
+an approved work location (managers record anyone else by hand); Free has clock in and out, who's at
+work, history and a monthly summary; Starter adds working hours, rosters, swaps, breaks, late and
+early flags, corrections and download; Growth adds reports across dates and branches; a photo at
+clock-in is optional per business. DPIA drafted (`docs/DPIA_ATTENDANCE_LOCATION.md`) and awaiting
+counsel; real-device checks listed in `docs/DEVICE_TEST_MATRIX.md`.
+
 Work locations and geofences, the location privacy notice, clock in and out, breaks with server-side
 haversine validation, accuracy thresholds, anomaly flags, duplicate prevention, shifts, patterns and
 rosters, swaps, late and early and overtime detection, corrections and manual exceptions with

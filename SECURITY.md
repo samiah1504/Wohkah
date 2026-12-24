@@ -121,7 +121,15 @@ unreferenced; a cleanup job is planned with the reminders work.
   stored per version (append-only). Stored per event: time, coordinates to 6 decimals, accuracy,
   distance, work location, browser name. Attendance tables have no client write grants; reads follow
   `app.can_see_attendance` (own record, or `attendance.view` for that person's branch). Events and
-  notice acceptances are append-only. The DPIA (section 5) is still due before this ships to customers.
+  notice acceptances are append-only. The DPIA is drafted in `docs/DPIA_ATTENDANCE_LOCATION.md` and
+  needs counsel review before customers use attendance.
+- **Schedules, swaps and corrections (Starter).** Rosters and working hours are written only by people
+  with `attendance.manage` for that staff member, on a plan with `full_attendance` (RLS). Late, left
+  early and overtime are worked out by a database trigger, never sent by the browser. Swaps need the
+  colleague's agreement and then a manager with `attendance.manage` over both people; corrections
+  are approved by a manager other than the staff member, and the record is marked corrected with an
+  event. The roster is readable by everyone in the business; records, breaks and corrections follow
+  `app.can_see_attendance`.
 
 ## 1. Threat model (top concerns)
 
@@ -200,7 +208,8 @@ Must be reviewed by qualified counsel before launch. The engineering commitments
   Nigeria region).
 - **Breach response:** an incident runbook (Phase 11) with NDPC notification within the statutory window
   and notification of affected customers.
-- **DPIA** for employee location data before Phase 4 ships.
+- **DPIA** for staff location data: drafted 2026-12-24 (`docs/DPIA_ATTENDANCE_LOCATION.md`), awaiting
+  counsel review before customers use attendance.
 
 ## 6. Secrets management
 

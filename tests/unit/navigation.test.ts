@@ -89,9 +89,11 @@ describe("business navigation", () => {
       .flatMap((s) => s.children)
       .filter((c) => !c.href)
       .map((c) => c.key);
-    expect(soon).toEqual(
-      expect.arrayContaining(["tasks", "meetings", "records", "attendance", "leave"]),
-    );
+    expect(soon).toEqual(expect.arrayContaining(["tasks", "meetings", "records", "leave"]));
+    // Attendance is built (Phase 4): a link for managers and in the staff portal.
+    expect(soon).not.toContain("attendance");
+    const portal = staff.find((s) => s.key === "attendance")!.children;
+    expect(portal.find((c) => c.key === "clock-in")?.href).toBe("/w/acme/attendance/clock");
   });
 
   it("marks the right section as current", () => {

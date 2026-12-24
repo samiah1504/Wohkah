@@ -38,7 +38,7 @@ export const PRIMARY_FEATURES: MarketingFeature[] = [
       "GPS check against your approved work locations",
       "Late arrivals and absences flagged for you to review",
     ],
-    available: false,
+    available: true,
     phase: 4,
   },
   {
@@ -155,7 +155,7 @@ export const MORE_FEATURES: MarketingFeature[] = [
     title: "Work schedules",
     summary: "Create shifts and weekly rosters.",
     points: [],
-    available: false,
+    available: true,
     phase: 4,
   },
 ];
@@ -168,6 +168,8 @@ export const AVAILABLE_NOW = [
   "Send contracts from your templates, signed online, and job descriptions staff confirm",
   "Set up new staff with checklists and forms they fill in from the staff portal",
   "Post job openings, collect applications and hire (Growth plan)",
+  "Staff clock in and out on their phones, only at your approved work locations",
+  "Work schedules, rosters, late arrivals and attendance corrections (Starter plan)",
   "Invite managers and staff, with roles that control what each person can see",
   "A record of every change made in your business account",
   "Two-step sign-in for extra security",

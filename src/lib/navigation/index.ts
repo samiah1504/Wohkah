@@ -312,6 +312,16 @@ export function navigationFor(ctx: NavContext): NavSection[] {
     ),
     item(
       {
+        key: "attendance-reports",
+        label: "Attendance reports",
+        description: "Absences, late arrivals and overtime across dates and branches.",
+        href: `${base}/attendance/reports`,
+        group: "Attendance and leave",
+      },
+      { allowed: can("attendance.view"), live: featureLive("attendance") },
+    ),
+    item(
+      {
         key: "corrections",
         label: "Attendance corrections",
         description: "Staff asking to fix a missed or wrong clock-in.",

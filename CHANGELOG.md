@@ -5,6 +5,19 @@ All notable changes to WOHKAH are documented here. The format follows
 
 ## [Unreleased]
 
+### Attendance reports and going live (Phase 4, 2026-12-24)
+
+#### Added
+- Growth plan and above: attendance reports for any dates (up to 62 days) and branch, with days
+  worked, absences, hours, late arrivals, leaving early and overtime for each person, and late
+  arrivals by week.
+- Attendance and work schedules are now available in the menus, the pricing page and the feature
+  lists.
+
+#### Documentation
+- Data protection impact assessment draft for staff location (awaiting counsel review) and the
+  real-device test checklist.
+
 ### Attendance: work schedules, breaks and corrections (Phase 4, 2026-12-24)
 
 #### Added

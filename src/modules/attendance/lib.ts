@@ -88,3 +88,66 @@ export function weekStart(date: string) {
 export function hhmm(time: string | null | undefined) {
   return time ? time.slice(0, 5) : "";
 }
+
+export type ExpectedDayLite = {
+  employee_id: string;
+  work_date: string;
+  scheduled: boolean;
+};
+
+export type ReportRow = {
+  employeeId: string;
+  daysWorked: number;
+  scheduledDays: number;
+  absences: number;
+  workedMs: number;
+  lateDays: number;
+  lateMinutes: number;
+  leftEarlyDays: number;
+  overtimeMinutes: number;
+  byHand: number;
+};
+
+/**
+ * One row per staff member over a period. An absence is a scheduled day
+ * before today with no record (days on leave aren't known yet: see Phase 5).
+ */
+export function buildReport(
+  employeeIds: string[],
+  records: AttendanceRecord[],
+  expected: ExpectedDayLite[],
+  today: string,
+): ReportRow[] {
+  return employeeIds.map((id) => {
+    const mine = records.filter((r) => r.employee_id === id);
+    const worked = new Set(mine.map((r) => r.work_date));
+    const scheduled = expected.filter((e) => e.employee_id === id && e.scheduled);
+    return {
+      employeeId: id,
+      daysWorked: mine.length,
+      scheduledDays: scheduled.length,
+      absences: scheduled.filter((e) => e.work_date < today && !worked.has(e.work_date)).length,
+      workedMs: mine.reduce((sum, r) => sum + (r.clock_out_at ? (workedMs(r) ?? 0) : 0), 0),
+      lateDays: mine.filter((r) => r.flags.includes("late")).length,
+      lateMinutes: mine.reduce((sum, r) => sum + (r.late_minutes ?? 0), 0),
+      leftEarlyDays: mine.filter((r) => r.flags.includes("left_early")).length,
+      overtimeMinutes: mine.reduce((sum, r) => sum + (r.overtime_minutes ?? 0), 0),
+      byHand: mine.filter((r) => r.source !== "clock").length,
+    };
+  });
+}
+
+/** Late arrivals per week (weeks start on Monday), oldest first. */
+export function latenessByWeek(records: AttendanceRecord[], from: string, to: string) {
+  const weeks: { week: string; late: number; days: number }[] = [];
+  for (let w = weekStart(from); w <= to; w = addDays(w, 7)) {
+    const end = addDays(w, 6);
+    const inWeek = records.filter((r) => r.work_date >= w && r.work_date <= end);
+    weeks.push({
+      week: w,
+      late: inWeek.filter((r) => r.flags.includes("late")).length,
+      days: inWeek.length,
+    });
+  }
+  return weeks;
+}

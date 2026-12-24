@@ -219,5 +219,13 @@ test("Starter: a staff member asks for a correction, the owner approves it and s
   await capture(phone, "attendance-shifts");
   issues.push(...(await languageIssues(phone)));
 
+  // Growth: the report across dates.
+  await setPlanFor(slug, "growth");
+  await ready(page, `/w/${slug}/attendance/reports`);
+  await expect(page.getByRole("heading", { name: "Attendance reports" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Kemi Roster" })).toBeVisible();
+  await capture(page, "attendance-reports");
+  issues.push(...(await languageIssues(page)));
+
   expect(issues).toEqual([]);
 });

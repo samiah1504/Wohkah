@@ -184,8 +184,8 @@ export const FEATURE_INFO: Record<
   custom_domains: { label: "Custom domains", available: false, hidden: true },
   staff_records: { label: "Staff profiles and records", available: true },
   staff_portal: { label: "Staff portal", available: false },
-  gps_clock_in: { label: "GPS clock-in and clock-out", available: false },
-  basic_attendance: { label: "Basic attendance tracking", available: false },
+  gps_clock_in: { label: "GPS clock-in and clock-out", available: true },
+  basic_attendance: { label: "Basic attendance tracking", available: true },
   basic_salaries: { label: "Basic salary calculations", available: false },
   leave_requests: { label: "Leave requests", available: false },
   basic_tasks: { label: "Basic task management", available: false },
@@ -197,7 +197,7 @@ export const FEATURE_INFO: Record<
   job_descriptions: { label: "Job descriptions and responsibilities", available: true },
   full_attendance: {
     label: "Work schedules, shifts, breaks, late arrivals and attendance corrections",
-    available: false,
+    available: true,
   },
   full_salaries: { label: "Full salary management", available: false },
   salary_advances: { label: "Salary advances and deductions", available: false },
@@ -206,7 +206,7 @@ export const FEATURE_INFO: Record<
   company_documents: { label: "Company documents and policies", available: false },
   advanced_approvals: { label: "Multiple approval levels", available: false },
   advanced_salaries: { label: "Advanced salary management", available: false },
-  advanced_attendance_reports: { label: "Advanced attendance reports", available: false },
+  advanced_attendance_reports: { label: "Advanced attendance reports", available: true },
   staff_performance: { label: "Staff performance and targets", available: false },
   meeting_minutes: { label: "Meeting minutes and action points", available: false },
   advanced_lifecycle: {

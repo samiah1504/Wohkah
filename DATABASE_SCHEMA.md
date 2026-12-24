@@ -30,6 +30,8 @@ updated whenever a migration lands.
 | `20261221000200_forms.sql` | Phase 3: `forms`, `form_fields` (linked fields from a fixed list of staff record targets), `form_assignments` (questions copied when sent), `form_responses`; RPCs `assign_form`, `submit_form_response`, `review_form_response` (copies linked answers into the record on approval), `cancel_form_assignment`; form items in setups |
 | `20261221000300_recruitment.sql` | Phase 3: plan feature `recruitment` (Growth and up), permission `recruitment.manage`; `job_openings` (random public link), `applicants`, `applicant_events`, `interviews`, `interview_feedback`; private `applicant-cvs` bucket; service-role-only `public_job_opening`, `submit_application`; RPCs `schedule_interview`, `record_interview_feedback`, `cancel_interview`, `hire_applicant` |
 | `20261221000400_reminders.sql` | `app.send_due_reminders()` (hourly with `pg_cron`): in-app reminders for setup items, forms, answers waiting for review, interviews and job openings, each once (dedupe keys) |
+| `20261224000100_attendance.sql` | Phase 4: permissions `attendance.view`, `attendance.manage`; work location map point and radius editable; `attendance_settings`, `attendance_notice_acceptances`, `attendance_records`, `attendance_events`; `app.distance_m` (haversine); RPCs `accept_location_notice`, `clock_attendance`, `record_attendance_manually`; `app.close_stale_attendance()` hourly; private `attendance-photos` bucket; people with `attendance.view` can read staff names |
+| `20261224000200_schedules.sql` | Phase 4 (Starter, feature `full_attendance`): `staff_work_hours`, `shifts`, `shift_swap_requests`, `attendance_breaks`, `attendance_corrections`; schedule columns on `attendance_records` filled by a trigger from `app.expected_day`; `app.attendance_position` shared by clock and break; RPCs `expected_days`, `attendance_break`, `swap_colleagues`, `request_shift_swap`, `answer_shift_swap`, `cancel_shift_swap`, `decide_shift_swap`, `request_attendance_correction`, `cancel_attendance_correction`, `decide_attendance_correction` |
 
 Each file documents its rollback steps in its header. Production is forward-only.
 
@@ -218,13 +220,31 @@ Who sees a contract: `contracts.manage` for that staff member's branch (drafts i
 | `applicant_events` | History written by triggers and functions; people who manage hiring can add notes only |
 | `interviews` / `interview_feedback` | Interviewers are member ids; they see that applicant and give one feedback each |
 
+### Attendance (Phase 4, 2026-12-24)
+
+| Table | Notes |
+|---|---|
+| `work_locations` | Now with `latitude`, `longitude` (both or neither) and `radius_m` |
+| `attendance_settings` | One row per business: `require_photo`, `max_accuracy_m` (20–500, default 100), `late_grace_minutes` (0–120, default 10) |
+| `attendance_notice_acceptances` | Staff member and notice version, append-only |
+| `attendance_records` | One per staff member per work day (business's local date); at most one open; status open/closed/missed_clock_out; source clock/manual/correction; `flags`; expected start and end, late, left early, overtime and break minutes. No client writes |
+| `attendance_events` | Each accepted clock, break, manual, correction or auto-close event, with coordinates, accuracy, distance and work location for clock and break events; `request_id` unique; append-only |
+| `staff_work_hours` | A staff member's own working days and hours (otherwise the business's) |
+| `shifts` | Roster: one per staff member per day (deferrable unique for swaps), times or a day off; everyone in the business can read the roster |
+| `shift_swap_requests` | with_colleague → with_manager → approved/declined, or cancelled; one open request per shift |
+| `attendance_breaks` | Start and end, at most one open per record |
+| `attendance_corrections` | Staff-proposed times for a day, pending → approved/declined/cancelled; one pending per day |
+
+Who sees attendance: the staff member, and people with `attendance.view` for their branch
+(`app.can_see_attendance`). All writes to records go through functions.
+
 ## 4. Later-phase inventory (designed when each phase starts)
 
 | Phase | Tables |
 |---|---|
 | 2 Employees | **Built** (see "Staff records" above). Job titles are typed freely with suggestions instead of a `positions` table; personal, emergency, next-of-kin, bank and tax details share one restricted `employee_private` table. Salary amounts arrive with salaries in Phase 5 |
 | 3 Recruitment / new staff setup | **Built** (see above, with plainer names). Originally planned: `job_vacancies`, `applicants`, `applicant_stages`, `interviews`, `interview_feedback`, `onboarding_templates`, `onboarding_template_items`, `onboarding_assignments`, `onboarding_tasks`, `form_definitions`, `form_responses`, `contract_templates`, `contract_template_versions`, `employment_contracts`, `contract_versions`, `contract_signatures` (signer, consent text and hash, document SHA-256, IP, UA, OTP verification, timestamp), `signature_events`, `job_descriptions`, `job_description_versions`, `job_description_acknowledgements`, `policy_acknowledgements` |
-| 4 Attendance / shifts | `work_locations` (lat, lng, radius_m, operating hours), `work_location_assignments`, `attendance_records` (one per employee per work day), `attendance_events` (clock in/out and breaks with lat, lng, accuracy_m, distance_m, validation_outcome, flags, device info), `attendance_corrections`, `attendance_exceptions`, `shifts`, `shift_patterns`, `shift_assignments`, `shift_swap_requests` |
+| 4 Attendance / shifts | **Built** (see "Attendance" above). Shift patterns are regular working hours per person; no separate patterns or assignments tables. Originally planned: `work_locations` (lat, lng, radius_m, operating hours), `work_location_assignments`, `attendance_records` (one per employee per work day), `attendance_events` (clock in/out and breaks with lat, lng, accuracy_m, distance_m, validation_outcome, flags, device info), `attendance_corrections`, `attendance_exceptions`, `shifts`, `shift_patterns`, `shift_assignments`, `shift_swap_requests` |
 | 5 Payroll / leave | `salary_components`, `salary_structures`, `salary_structure_components`, `employee_salary_assignments`, `statutory_jurisdictions`, `statutory_rule_versions` (country, effective_from, effective_to, rules jsonb, checksum, approved_by), `payroll_periods`, `payroll_runs` (status, rule_version_id, inputs_snapshot, totals, idempotency_key), `payroll_items`, `payroll_item_lines`, `payroll_adjustments`, `payroll_payments`, `payslips`, `leave_types`, `leave_policies`, `leave_balances`, `leave_ledger` (accruals, usage, carryover as ledger entries), `leave_requests`, `leave_approvals` |
 | 6 Collaboration | `projects`, `project_members`, `tasks`, `task_assignees`, `task_dependencies`, `task_checklist_items`, `task_comments`, `task_attachments`, `conversations` (type: `direct`, `group`, `channel`, `announcement`), `conversation_members`, `messages` (`client_msg_id` unique per sender), `message_attachments`, `message_reactions`, `message_read_receipts`, `meetings`, `meeting_attendees`, `meeting_agenda_items`, `meeting_minutes`, `meeting_action_items` (`task_id` link) |
 | 7 Docs / performance / lifecycle | `document_folders`, `company_documents`, `document_versions`, `document_permissions`, `document_acknowledgements`, `performance_cycles`, `performance_goals`, `kpis`, `performance_reviews`, `self_assessments`, `performance_feedback`, `improvement_plans`, `employee_loans`, `loan_schedules`, `loan_repayments`, `assets`, `asset_categories`, `asset_assignments`, `asset_returns`, `asset_maintenance`, `training_programmes`, `training_materials`, `training_assignments`, `training_completions`, `certificates`, `recognitions`, `offboarding_cases`, `offboarding_checklist_items`, `exit_interviews` |

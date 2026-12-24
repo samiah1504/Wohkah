@@ -60,3 +60,44 @@ describe("attendance helpers", () => {
     expect(Object.keys(FLAG_LABELS)).toContain("missed_clock_out");
   });
 });
+
+describe("attendance reports", () => {
+  it("counts absences, lateness and overtime per person", async () => {
+    const { buildReport, latenessByWeek } = await import("@/modules/attendance/lib");
+    const records = [
+      rec({
+        id: "a",
+        employee_id: "e1",
+        work_date: "2026-12-01",
+        flags: ["late"],
+        late_minutes: 20,
+      }),
+      rec({
+        id: "b",
+        employee_id: "e1",
+        work_date: "2026-12-02",
+        overtime_minutes: 45,
+        source: "manual",
+      }),
+    ];
+    const expected = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"].map((d) => ({
+      employee_id: "e1",
+      work_date: d,
+      scheduled: true,
+    }));
+    const [row] = buildReport(["e1"], records, expected, "2026-12-04");
+    expect(row).toMatchObject({
+      daysWorked: 2,
+      scheduledDays: 4,
+      absences: 1, // 3 Dec; 4 Dec is today
+      lateDays: 1,
+      lateMinutes: 20,
+      overtimeMinutes: 45,
+      byHand: 1,
+    });
+    expect(latenessByWeek(records, "2026-12-01", "2026-12-13")).toEqual([
+      { week: "2026-11-30", late: 1, days: 2 },
+      { week: "2026-12-07", late: 0, days: 0 },
+    ]);
+  });
+});

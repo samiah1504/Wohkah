@@ -17,6 +17,7 @@ accepts a company id or user id from the browser as a source of truth (ADR-0003)
 | `/w/[slug]/documents/contracts/[id]/download` | GET | RLS (anyone who can see the contract) | Redirects to a 60-second signed link to the signed PDF |
 | `/w/[slug]/staff/export` | GET | `staff.export` | CSV of the staff list with the page's filters (`q`, `status`, `branch`). Job and contact fields only; cells quoted and formula-neutralised; `no-store` |
 | `/apply/[token]` | GET (page) | Public, no account | A job opening's application page (only while open). Applications go through the `applyForJob` action |
+| `/w/[slug]/attendance/export` | GET | `attendance.view` + plan feature `full_attendance` | CSV of attendance records between `from` and `to` (at most 93 days) for the staff the person may see; no coordinates; `no-store` |
 | `/w/[slug]/staff/[id]/documents/[docId]` | GET | RLS (private-details access for that staff member, or the staff member) | Redirects to a 60-second signed download link created with the viewer's own session; 404 otherwise |
 
 ## 2. Server Actions
@@ -65,6 +66,11 @@ with zod and write with the user's Supabase client, so RLS applies.
 | recruitment | `saveOpening`, `setOpeningStatus`, `addApplicant`, `prepareManualCvUpload`, `moveApplicant`, `rateApplicant`, `addApplicantNote`, `deleteApplicant`, `scheduleInterview`, `cancelInterview` | `recruitment.manage` + plan feature `recruitment` | Deleting removes the CV too; hired applicants can't be deleted |
 | recruitment | `recordFeedback` | a named interviewer (or `recruitment.manage`) | Checked by the database |
 | recruitment | `hireApplicant` | `recruitment.manage` + `staff.manage` | Creates the staff record; redirects to it |
+| attendance | `acceptLocationNotice`, `prepareClockPhoto`, `clockAttendance`, `takeBreak` | the staff member | Called from the clock screen with the phone's position; the database decides. Breaks need `full_attendance` |
+| attendance | `recordManually` | `attendance.manage` | Not for one's own record; reason required |
+| attendance | `saveAttendanceSettings` | `attendance.manage` | Grace minutes only on Starter and above |
+| attendance | `saveStaffHours`, `clearStaffHours`, `saveShift`, `decideSwap`, `decideCorrection` | `attendance.manage` + `full_attendance` | Checked again by RLS and the functions |
+| attendance | `requestSwap`, `answerSwap`, `cancelSwap`, `requestCorrection`, `cancelCorrection` | the staff member | Own shifts and records only |
 | recruitment (public) | `prepareApplicationCv`, `applyForJob` | none (public link) | Rate-limited (`cv-upload:ip`, `apply:ip`, `apply:email`), consent and honeypot; calls `src/lib/applications` |
 
 ## 3. Database RPC functions (`public` schema)
@@ -82,6 +88,14 @@ with zod and write with the user's Supabase client, so RLS applies.
 | `assign_form`, `submit_form_response`, `review_form_response`, `cancel_form_assignment` | authenticated | DEFINER | Forms |
 | `public_job_opening(p_token)`, `submit_application(...)` | service role only | DEFINER | Public job applications, via `src/lib/applications` |
 | `schedule_interview`, `record_interview_feedback`, `cancel_interview`, `hire_applicant` | authenticated | DEFINER | Hiring |
+| `accept_location_notice(p_company)` | authenticated | DEFINER | Records the current notice version for the caller's staff record |
+| `clock_attendance(p_company, p_action, p_lat, p_lng, p_accuracy, p_request_id, p_photo_path?, p_user_agent?) → jsonb` | authenticated | DEFINER | Clock in or out: notice, plan, accuracy, haversine distance inside an approved work location of the caller's branch, one record per day, one open record, idempotent per request id |
+| `attendance_break(p_company, p_action, p_lat, p_lng, p_accuracy, p_request_id) → jsonb` | authenticated | DEFINER | Start or end a break at an approved work location (Starter) |
+| `record_attendance_manually(p_employee, p_date, p_in, p_out, p_note) → uuid` | authenticated | DEFINER | `attendance.manage` for that person, not oneself |
+| `expected_days(p_company, p_from, p_to)` | authenticated | DEFINER | Expected working day per visible staff member (roster, holiday, own hours, business hours), up to 62 days |
+| `swap_colleagues`, `request_shift_swap`, `answer_shift_swap`, `cancel_shift_swap`, `decide_shift_swap` | authenticated | DEFINER | Shift swaps; notifications to the colleague, managers and both staff |
+| `request_attendance_correction`, `cancel_attendance_correction`, `decide_attendance_correction` | authenticated | DEFINER | Corrections; approval updates or creates the record and marks it corrected |
+| `app.close_stale_attendance() → int` | service role / `pg_cron` | DEFINER | Closes records open for 20 hours as "didn't clock out" |
 | `app.send_due_reminders() → int` | service role / `pg_cron` | DEFINER | Writes due reminders into `notifications`, once each |
 
 Errors raised for users use stable keys (`slug_taken`, `slug_reserved`, `invitation_invalid`,
