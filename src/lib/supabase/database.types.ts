@@ -2077,6 +2077,192 @@ export type Database = {
           },
         ];
       };
+      leave_ledger: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          days: number;
+          employee_id: string;
+          id: number;
+          kind: string;
+          leave_type_id: string;
+          note: string | null;
+          request_id: string | null;
+          year: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          days: number;
+          employee_id: string;
+          id?: never;
+          kind: string;
+          leave_type_id: string;
+          note?: string | null;
+          request_id?: string | null;
+          year: number;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          days?: number;
+          employee_id?: string;
+          id?: never;
+          kind?: string;
+          leave_type_id?: string;
+          note?: string | null;
+          request_id?: string | null;
+          year?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "leave_ledger_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "leave_ledger_company_id_leave_type_id_fkey";
+            columns: ["company_id", "leave_type_id"];
+            isOneToOne: false;
+            referencedRelation: "leave_types";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "leave_ledger_company_id_request_id_fkey";
+            columns: ["company_id", "request_id"];
+            isOneToOne: false;
+            referencedRelation: "leave_requests";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      leave_requests: {
+        Row: {
+          cancelled_at: string | null;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          days: number;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          employee_id: string;
+          end_date: string;
+          half_day: boolean;
+          id: string;
+          leave_type_id: string;
+          reason: string | null;
+          start_date: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cancelled_at?: string | null;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          days: number;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          employee_id: string;
+          end_date: string;
+          half_day?: boolean;
+          id?: string;
+          leave_type_id: string;
+          reason?: string | null;
+          start_date: string;
+          status?: string;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          days?: number;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          employee_id?: string;
+          end_date?: string;
+          half_day?: boolean;
+          id?: string;
+          leave_type_id?: string;
+          reason?: string | null;
+          start_date?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "leave_requests_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "leave_requests_company_id_leave_type_id_fkey";
+            columns: ["company_id", "leave_type_id"];
+            isOneToOne: false;
+            referencedRelation: "leave_types";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      leave_types: {
+        Row: {
+          archived_at: string | null;
+          carry_over_max: number;
+          company_id: string;
+          created_at: string;
+          days_per_year: number | null;
+          id: string;
+          name: string;
+          paid: boolean;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          carry_over_max?: number;
+          company_id: string;
+          created_at?: string;
+          days_per_year?: number | null;
+          id?: string;
+          name: string;
+          paid?: boolean;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          carry_over_max?: number;
+          company_id?: string;
+          created_at?: string;
+          days_per_year?: number | null;
+          id?: string;
+          name?: string;
+          paid?: boolean;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "leave_types_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       login_events: {
         Row: {
           created_at: string;
@@ -3372,6 +3558,16 @@ export type Database = {
         Args: { p_user_agent?: string; p_version: string };
         Returns: undefined;
       };
+      adjust_leave_balance: {
+        Args: {
+          p_days: number;
+          p_employee: string;
+          p_note: string;
+          p_type: string;
+          p_year: number;
+        };
+        Returns: undefined;
+      };
       answer_shift_swap: { Args: { p_accept: boolean; p_request: string }; Returns: undefined };
       apply_verified_payment: {
         Args: {
@@ -3407,6 +3603,7 @@ export type Database = {
       cancel_contract: { Args: { p_contract: string; p_reason?: string }; Returns: undefined };
       cancel_form_assignment: { Args: { p_assignment: string }; Returns: undefined };
       cancel_interview: { Args: { p_interview: string }; Returns: undefined };
+      cancel_leave: { Args: { p_request: string }; Returns: undefined };
       cancel_scheduled_change: { Args: { p_company: string }; Returns: undefined };
       cancel_shift_swap: { Args: { p_request: string }; Returns: undefined };
       cancel_staff_setup: { Args: { p_setup: string }; Returns: undefined };
@@ -3451,6 +3648,10 @@ export type Database = {
         Args: { p_approve: boolean; p_id: string; p_note: string };
         Returns: undefined;
       };
+      decide_leave: {
+        Args: { p_approve: boolean; p_note: string; p_request: string };
+        Returns: undefined;
+      };
       decide_shift_swap: { Args: { p_approve: boolean; p_request: string }; Returns: undefined };
       expected_days: {
         Args: { p_company: string; p_from: string; p_to: string };
@@ -3477,6 +3678,31 @@ export type Database = {
         }[];
       };
       is_slug_available: { Args: { p_slug: string }; Returns: boolean };
+      leave_balances: {
+        Args: { p_company: string; p_year: number };
+        Returns: {
+          adjusted: number;
+          balance: number;
+          carried: number;
+          employee_id: string;
+          granted: number;
+          leave_type_id: string;
+          pending: number;
+          taken: number;
+        }[];
+      };
+      leave_calendar: {
+        Args: { p_company: string; p_from: string; p_to: string };
+        Returns: {
+          employee_id: string;
+          end_date: string;
+          full_name: string;
+          half_day: boolean;
+          request_id: string;
+          start_date: string;
+          status: string;
+        }[];
+      };
       public_job_opening: {
         Args: { p_token: string };
         Returns: {
@@ -3527,10 +3753,32 @@ export type Database = {
         Args: { p_interview: string; p_notes: string; p_rating: number; p_recommendation: string };
         Returns: undefined;
       };
+      record_leave: {
+        Args: {
+          p_employee: string;
+          p_end: string;
+          p_half: boolean;
+          p_note: string;
+          p_start: string;
+          p_type: string;
+        };
+        Returns: string;
+      };
       refresh_subscription: { Args: { p_company: string }; Returns: undefined };
       refresh_workspace_subscription: { Args: { p_slug: string }; Returns: undefined };
       request_attendance_correction: {
         Args: { p_company: string; p_date: string; p_in: string; p_out: string; p_reason: string };
+        Returns: string;
+      };
+      request_leave: {
+        Args: {
+          p_company: string;
+          p_end: string;
+          p_half: boolean;
+          p_reason: string;
+          p_start: string;
+          p_type: string;
+        };
         Returns: string;
       };
       request_shift_swap: {

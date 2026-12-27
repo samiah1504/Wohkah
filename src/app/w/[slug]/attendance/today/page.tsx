@@ -175,7 +175,8 @@ export default function TodayPage(props: PageProps<"/w/[slug]/attendance/today">
                                 <StatusBadge record={r} />
                                 <Flags record={r} />
                               </span>
-                            ) : b.status === "on_leave" ? (
+                            ) : b.status === "on_leave" ||
+                              expectedOf.get(b.id)?.source === "leave" ? (
                               <Badge variant="neutral">On leave</Badge>
                             ) : missing(b.id) ? (
                               <Badge variant="warning">{missing(b.id)}</Badge>

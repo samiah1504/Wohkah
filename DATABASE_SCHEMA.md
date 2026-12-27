@@ -238,6 +238,19 @@ Who sees a contract: `contracts.manage` for that staff member's branch (drafts i
 Who sees attendance: the staff member, and people with `attendance.view` for their branch
 (`app.can_see_attendance`). All writes to records go through functions.
 
+### Leave (Phase 5 part, 2026-12-27)
+
+| Table | Notes |
+|---|---|
+| `leave_types` | Per business: name, `days_per_year` (null = no yearly limit, no balance kept), `carry_over_max`, `paid`, archived. Annual (15, carry 5), Sick (12) and Casual (5) are created for every business |
+| `leave_requests` | Staff member, type, first and last day (same year), half day, working `days`, reason, pending → approved/declined, or cancelled. No client writes |
+| `leave_ledger` | Append-only balance rows: grant (once per person, type and year; a share for the months left when someone starts during the year), carry_over (up to the type's limit), taken, reversal, adjustment |
+
+A balance is the sum of the ledger for a person, type and year. Grants and carry-over are added when
+balances are read, when someone asks for leave, and hourly by `app.refresh_leave_years` (pg_cron).
+`app.expected_day(employee, date, true)` treats approved full-day leave as not expected, so attendance
+doesn't count it as an absence.
+
 ## 4. Later-phase inventory (designed when each phase starts)
 
 | Phase | Tables |

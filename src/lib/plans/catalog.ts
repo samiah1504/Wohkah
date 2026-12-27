@@ -187,7 +187,7 @@ export const FEATURE_INFO: Record<
   gps_clock_in: { label: "GPS clock-in and clock-out", available: true },
   basic_attendance: { label: "Basic attendance tracking", available: true },
   basic_salaries: { label: "Basic salary calculations", available: false },
-  leave_requests: { label: "Leave requests", available: false },
+  leave_requests: { label: "Leave requests", available: true },
   basic_tasks: { label: "Basic task management", available: false },
   staff_messaging: { label: "Staff messaging", available: false },
   announcements: { label: "Company announcements", available: false },

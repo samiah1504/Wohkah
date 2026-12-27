@@ -130,6 +130,11 @@ availability.
 locked runs are immutable (test), and approvals update leave balances correctly.
 **Blocker before launch:** sign-off from a payroll professional.
 
+**Status (2026-12-27):** leave is built (types, ledger balances with year-start grants, a share for
+mid-year starters and carry-over, requests with one approver, manager-recorded leave, cancellations,
+adjustments, who's off and team availability, and attendance treating approved leave as not
+expected). Salaries are next; the statutory rules wait for professional-verified figures.
+
 ## Phase 6 — Tasks, messaging, meetings
 Projects, tasks (assignees, subtasks, checklists, dependencies, approvals, attachments, comments) and
 personal and team dashboards. Messaging: DMs, groups and team channels, announcements,

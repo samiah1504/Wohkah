@@ -94,16 +94,16 @@ test("owners get six sections in a collapsible sidebar, with hubs that are hones
   await expect(sidebar.getByRole("link", { name: "Staff directory" })).toBeVisible();
   await capture(page, "people-hub");
 
-  // Unbuilt modules are labelled, never links.
-  const leave = page
-    .locator("[aria-disabled]")
-    .filter({ hasText: /^Leave/ })
-    .first();
-  await expect(leave).toContainText("Coming soon");
-  await expect(page.getByRole("link", { name: /^Leave/ })).toHaveCount(0);
-
   await sidebar.getByRole("link", { name: "Salary Management", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Salary Management" })).toBeVisible();
+
+  // Unbuilt pages are labelled, never links.
+  const slips = page
+    .locator("[aria-disabled]")
+    .filter({ hasText: /^Salary slips/ })
+    .first();
+  await expect(slips).toContainText("Coming soon");
+  await expect(page.getByRole("link", { name: /^Salary slips/ })).toHaveCount(0);
   await expect(page.getByText("Coming soon").first()).toBeVisible();
   await expect(page.locator("main").getByRole("link")).toHaveCount(0);
 

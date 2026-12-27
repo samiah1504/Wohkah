@@ -5,6 +5,25 @@ All notable changes to WOHKAH are documented here. The format follows
 
 ## [Unreleased]
 
+### Leave (Phase 5 part, 2026-12-27)
+
+#### Added
+- Every plan: staff ask for leave from the staff portal (full or half days) and see their balance,
+  their requests and colleagues who are off. Only working days are counted.
+- Managers with leave access approve or decline requests, seeing who else is off at the same time
+  and how many days the person has left; record leave agreed already (approved straight away); cancel
+  approved leave; and change a balance with a reason.
+- Leave balances for everyone, by year. Each business starts with Annual (15 days, up to 5 carried
+  over), Sick (12) and Casual (5) leave, and can rename them, change the days, add its own types or
+  archive them in Settings → Leave. The year's days are given on 1 January, with a share for people
+  who start during the year.
+- Approved leave isn't counted as an absence in attendance, and shows as "On leave".
+- In-app notifications for requests, answers, recorded and cancelled leave.
+
+#### Changed
+- Leave requests are now available on the pricing page and in the feature lists.
+- Removed a duplicate "Attendance settings" entry from the settings menu.
+
 ### Attendance reports and going live (Phase 4, 2026-12-24)
 
 #### Added

@@ -204,6 +204,8 @@ export default function SchedulesPage(props: PageProps<"/w/[slug]/attendance/sch
                               </strong>
                             ) : e?.source === "holiday" ? (
                               <span className="text-muted-foreground">Holiday</span>
+                            ) : e?.source === "leave" ? (
+                              <span className="text-muted-foreground">On leave</span>
                             ) : e?.scheduled ? (
                               <span className="text-muted-foreground">
                                 {new Date(e.starts_at!).toLocaleTimeString("en-GB", {

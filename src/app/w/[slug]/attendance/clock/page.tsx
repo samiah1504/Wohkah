@@ -93,7 +93,9 @@ export default function ClockPage(props: PageProps<"/w/[slug]/attendance/clock">
                         ? `Today you're expected ${timeIn(mine.starts_at, tz)} to ${timeIn(mine.ends_at, tz)}.`
                         : mine.source === "holiday"
                           ? "Today is a public holiday."
-                          : "Today is a day off for you."}
+                          : mine.source === "leave"
+                            ? "You're on leave today."
+                            : "Today is a day off for you."}
                     </p>
                   ) : null}
                   {record ? (

@@ -60,7 +60,31 @@ export function userMessageFor(
     return `Your phone's location is only accurate to about ${blurry[1]} m right now. Turn on precise location or step outside, wait a moment and try again.`;
   }
 
+  const short = /leave_not_enough:([\d.]+)/.exec(msg);
+  if (short) {
+    const left = Number(short[1]);
+    return left > 0
+      ? `You only have ${left} day${left === 1 ? "" : "s"} of this leave left this year (after requests waiting for approval). Choose fewer days or another type of leave.`
+      : "You have no days of this leave left this year. Choose another type of leave, or talk to your manager.";
+  }
+
   const known: Record<string, string> = {
+    leave_type_not_found: "That type of leave isn't available. Choose another.",
+    leave_dates_invalid: "Check the dates: the last day can't be before the first.",
+    leave_crosses_year:
+      "Leave can't run into the next year. Ask for the days up to 31 December, then the rest separately.",
+    leave_too_long:
+      "That's more than four months. Ask for a shorter period, or talk to your manager.",
+    leave_overlaps: "You already have leave asked for or approved on some of those days.",
+    leave_no_working_days: "Those days aren't working days for you, so no leave is needed.",
+    leave_too_far_back:
+      "You can only ask for leave up to 30 days back. Ask your manager to record it.",
+    leave_not_found: "That leave isn't available.",
+    leave_already_decided: "This leave request has already been answered.",
+    leave_already_started: "This leave has already started. Ask your manager to change it.",
+    own_leave: "You can't approve or record your own leave. Ask another manager.",
+    leave_adjustment_invalid: "Enter whole or half days, for example 2 or -1.5.",
+    leave_note_required: "Say why you're changing the balance.",
     already_on_break: "You're already on a break.",
     not_on_break: "You're not on a break.",
     shift_not_found: "That shift no longer exists.",
@@ -106,6 +130,7 @@ export function userMessageFor(
     "access to this applicant": "You don't have access to this applicant.",
     "Use Hire to hire": "Use the Hire button to hire an applicant.",
     applicants_one_per_email: "Someone with this email address has already applied for this job.",
+    "feature_not_in_plan:leave_requests": "Leave isn't available on your plan.",
     "feature_not_in_plan:full_attendance":
       "Work schedules, breaks and corrections are available on the Starter plan and above. Upgrade from Settings → Subscription.",
     "feature_not_in_plan:recruitment":

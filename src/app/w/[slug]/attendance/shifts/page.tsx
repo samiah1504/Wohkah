@@ -173,7 +173,9 @@ export default function MyShiftsPage(props: PageProps<"/w/[slug]/attendance/shif
                               ? `${timeIn(d.starts_at, tz)}–${timeIn(d.ends_at, tz)}`
                               : d.source === "holiday"
                                 ? "Public holiday"
-                                : "Day off"}
+                                : d.source === "leave"
+                                  ? "On leave"
+                                  : "Day off"}
                             {s && !s.day_off ? (
                               <Badge variant="neutral" className="ml-2">
                                 Shift

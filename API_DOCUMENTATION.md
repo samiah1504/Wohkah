@@ -71,6 +71,8 @@ with zod and write with the user's Supabase client, so RLS applies.
 | attendance | `saveAttendanceSettings` | `attendance.manage` | Grace minutes only on Starter and above |
 | attendance | `saveStaffHours`, `clearStaffHours`, `saveShift`, `decideSwap`, `decideCorrection` | `attendance.manage` + `full_attendance` | Checked again by RLS and the functions |
 | attendance | `requestSwap`, `answerSwap`, `cancelSwap`, `requestCorrection`, `cancelCorrection` | the staff member | Own shifts and records only |
+| leave | `requestLeave`, `cancelLeave` | the staff member | Own leave only; managers with `leave.manage` may also cancel approved leave |
+| leave | `recordLeave`, `decideLeave`, `adjustBalance`, `saveLeaveType`, `setLeaveTypeArchived` | `leave.manage` | Not for one's own leave; checked again by the functions and RLS |
 | recruitment (public) | `prepareApplicationCv`, `applyForJob` | none (public link) | Rate-limited (`cv-upload:ip`, `apply:ip`, `apply:email`), consent and honeypot; calls `src/lib/applications` |
 
 ## 3. Database RPC functions (`public` schema)
@@ -95,6 +97,12 @@ with zod and write with the user's Supabase client, so RLS applies.
 | `expected_days(p_company, p_from, p_to)` | authenticated | DEFINER | Expected working day per visible staff member (roster, holiday, own hours, business hours), up to 62 days |
 | `swap_colleagues`, `request_shift_swap`, `answer_shift_swap`, `cancel_shift_swap`, `decide_shift_swap` | authenticated | DEFINER | Shift swaps; notifications to the colleague, managers and both staff |
 | `request_attendance_correction`, `cancel_attendance_correction`, `decide_attendance_correction` | authenticated | DEFINER | Corrections; approval updates or creates the record and marks it corrected |
+| `request_leave(p_company, p_type, p_start, p_end, p_half, p_reason) → uuid` | authenticated | DEFINER | The caller's own request: working days, balance (including pending), no overlaps, same year, up to 30 days back |
+| `record_leave(p_employee, p_type, p_start, p_end, p_half, p_note) → uuid` | authenticated | DEFINER | `leave.manage` for that person, not oneself; approved straight away |
+| `decide_leave(p_request, p_approve, p_note)`, `cancel_leave(p_request)` | authenticated | DEFINER | Approval rechecks the balance and takes the days; cancelling approved leave gives them back |
+| `adjust_leave_balance(p_employee, p_type, p_year, p_days, p_note)` | authenticated | DEFINER | Whole or half days with a reason |
+| `leave_balances(p_company, p_year)` | authenticated | DEFINER | Granted, carried, taken, adjusted, balance and pending per person and type the caller may see |
+| `leave_calendar(p_company, p_from, p_to)` | authenticated | DEFINER | Who is off (≤ 92 days): `leave.view`, or approved leave in the caller's own branch (names and dates only) |
 | `app.close_stale_attendance() → int` | service role / `pg_cron` | DEFINER | Closes records open for 20 hours as "didn't clock out" |
 | `app.send_due_reminders() → int` | service role / `pg_cron` | DEFINER | Writes due reminders into `notifications`, once each |
 

@@ -335,10 +335,10 @@ export function navigationFor(ctx: NavContext): NavSection[] {
         key: "leave",
         label: "Leave",
         description: "Leave requests, approvals and balances.",
-        href: `${base}/attendance/leave`,
+        href: `${base}/leave`,
         group: "Attendance and leave",
       },
-      { allowed: can("staff.view"), live: featureLive("leave") },
+      { allowed: can("leave.view"), live: featureLive("leave") },
     ),
   ]);
   if (people.length) {
@@ -477,23 +477,13 @@ export function navigationFor(ctx: NavContext): NavSection[] {
     ),
     item(
       {
-        key: "leave-policies",
-        label: "Leave policies",
-        description: "Leave types and yearly allowances.",
+        key: "leave-types",
+        label: "Leave types",
+        description: "Types of leave, days each year and carry-over.",
         href: `${base}/settings/leave`,
-        group: "Workplace",
+        group: "Company",
       },
-      { allowed: can("company.settings.manage"), live: featureLive("leave") },
-    ),
-    item(
-      {
-        key: "attendance-settings",
-        label: "Attendance settings",
-        description: "Clock-in rules and grace periods.",
-        href: `${base}/settings/attendance`,
-        group: "Workplace",
-      },
-      { allowed: can("company.settings.manage"), live: featureLive("attendance") },
+      { allowed: can("leave.manage"), live: featureLive("leave") },
     ),
     item(
       {

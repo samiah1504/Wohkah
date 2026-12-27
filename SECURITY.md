@@ -131,6 +131,22 @@ unreferenced; a cleanup job is planned with the reminders work.
   event. The roster is readable by everyone in the business; records, breaks and corrections follow
   `app.can_see_attendance`.
 
+### Leave (Phase 5 part, 2026-12-27)
+
+- Two new permissions: `leave.view` (see requests, balances and who is off, per branch) and
+  `leave.manage` (sensitive: approve, decline, record, cancel, adjust balances, set leave types).
+  Both are given to Owner only by default.
+- Requests, approvals, cancellations and balance changes go through SECURITY DEFINER functions;
+  `leave_requests` and `leave_ledger` have no client write grants. The staff member is worked out from
+  the session (`app.my_employee`), never from the browser. Nobody approves, records or adjusts their
+  own leave.
+- Balances are a ledger (`leave_ledger`, append-only): grants, carry-over, days taken, reversals and
+  adjustments (adjustments need a reason). The database works out working days (weekends, days off and
+  public holidays aren't counted) and refuses requests beyond the balance, overlapping requests and
+  requests that run into the next year. Approval checks the balance again.
+- Reads: own requests and balance, or `leave.view` for the person's branch. Colleagues in the same
+  branch see only names and dates of approved leave (`leave_calendar`), never the type or reason.
+
 ## 1. Threat model (top concerns)
 
 | Threat | Control |

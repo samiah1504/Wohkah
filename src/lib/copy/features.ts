@@ -62,7 +62,7 @@ export const PRIMARY_FEATURES: MarketingFeature[] = [
       "See who is off before you approve",
       "Balances update automatically",
     ],
-    available: false,
+    available: true,
     phase: 5,
   },
   {
@@ -170,6 +170,7 @@ export const AVAILABLE_NOW = [
   "Post job openings, collect applications and hire (Growth plan)",
   "Staff clock in and out on their phones, only at your approved work locations",
   "Work schedules, rosters, late arrivals and attendance corrections (Starter plan)",
+  "Leave requests, approvals and leave balances",
   "Invite managers and staff, with roles that control what each person can see",
   "A record of every change made in your business account",
   "Two-step sign-in for extra security",
