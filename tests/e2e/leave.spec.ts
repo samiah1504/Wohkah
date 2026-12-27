@@ -114,7 +114,7 @@ test("a staff member asks for leave and the owner approves it", async ({ browser
   await page.getByRole("button", { name: "Add type of leave" }).click();
   const add = page.getByRole("dialog");
   await add.getByLabel("Name").fill("Maternity leave");
-  await add.getByLabel("Days each year").fill("84");
+  await add.getByLabel("Days each year", { exact: true }).fill("84");
   await add.getByRole("button", { name: "Save" }).click();
   await expectToast(page, "Leave type saved.");
   await expect(page.getByText("84 days a year, nothing carried over")).toBeVisible();

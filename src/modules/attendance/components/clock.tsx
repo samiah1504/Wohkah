@@ -97,13 +97,18 @@ async function shrink(file: File): Promise<Blob> {
   );
 }
 
+/**
+ * The clock button. Kept mounted in one place on the clock screen (action
+ * changes from "in" to "out" to null when the day is done), so the
+ * confirmation stays visible after the page refreshes.
+ */
 export function ClockButton({
   slug,
   action,
   requirePhoto,
 }: {
   slug: string;
-  action: "in" | "out";
+  action: "in" | "out" | null;
   requirePhoto: boolean;
 }) {
   const [step, setStep] = useState<"idle" | "photo" | "locating" | "sending">("idle");
@@ -127,6 +132,7 @@ export function ClockButton({
   }
 
   async function go() {
+    if (!action) return;
     setError(null);
     setDone(null);
     if (requirePhoto && !photo) {
@@ -175,6 +181,13 @@ export function ClockButton({
 
   const busy = step !== "idle";
   const Icon = action === "in" ? LogInIcon : LogOutIcon;
+  const messages = (
+    <div aria-live="polite">
+      {error ? <Alert variant="destructive">{error}</Alert> : null}
+      {done ? <Alert variant="success">{done}</Alert> : null}
+    </div>
+  );
+  if (!action) return messages;
   return (
     <div className="grid gap-3">
       {requirePhoto ? (
@@ -220,10 +233,7 @@ export function ClockButton({
       <p className="text-muted-foreground flex items-center gap-2 text-xs">
         <MapPinIcon className="size-3.5" /> {ATTENDANCE_COPY.reassurance}
       </p>
-      <div aria-live="polite">
-        {error ? <Alert variant="destructive">{error}</Alert> : null}
-        {done ? <Alert variant="success">{done}</Alert> : null}
-      </div>
+      {messages}
     </div>
   );
 }

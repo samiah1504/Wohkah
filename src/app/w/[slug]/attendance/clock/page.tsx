@@ -122,21 +122,21 @@ export default function ClockPage(props: PageProps<"/w/[slug]/attendance/clock">
                       On a break since {timeIn(breakSince, tz)}.
                     </p>
                   ) : null}
-                  {state.open ? (
-                    <>
-                      <ClockButton slug={slug} action="out" requirePhoto={settings.requirePhoto} />
-                      {scheduling ? (
-                        <BreakButton slug={slug} onBreak={Boolean(breakSince)} />
-                      ) : null}
-                    </>
-                  ) : state.today ? (
+                  {/* Always in this place, so its confirmation survives the refresh. */}
+                  <ClockButton
+                    slug={slug}
+                    action={state.open ? "out" : state.today ? null : "in"}
+                    requirePhoto={settings.requirePhoto}
+                  />
+                  {state.open && scheduling ? (
+                    <BreakButton slug={slug} onBreak={Boolean(breakSince)} />
+                  ) : null}
+                  {!state.open && state.today ? (
                     <p className="text-muted-foreground text-sm">
                       You&apos;re done for today. If something is wrong, ask your manager to fix
                       your record.
                     </p>
-                  ) : (
-                    <ClockButton slug={slug} action="in" requirePhoto={settings.requirePhoto} />
-                  )}
+                  ) : null}
                 </CardContent>
               </Card>
               <Link
