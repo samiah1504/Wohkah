@@ -183,7 +183,11 @@ begin
     values (v_emp.company_id, v_emp.id, t.id, p_year, 'grant', v_days,
             case when v_days <> t.days_per_year then 'Share for the months left in the year' end, null)
     on conflict do nothing;
-    if t.carry_over_max > 0 and exists (
+    -- Carry-over only once the previous year has ended in the business's time zone,
+    -- so days taken late in the year still count against it.
+    if t.carry_over_max > 0
+       and extract(year from app.local_date(v_emp.company_id, now()))::int >= p_year
+       and exists (
       select 1 from public.leave_ledger
       where employee_id = v_emp.id and leave_type_id = t.id and year = p_year - 1
     ) then

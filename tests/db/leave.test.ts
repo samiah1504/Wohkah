@@ -176,13 +176,22 @@ describe("leave", () => {
     ]);
   });
 
-  it("carries unused days over up to the limit", async () => {
-    // This year Amaka has 15 annual days unused; the carry-over limit is 5.
-    expect(await balance(a.id, aId, annual, Y + 1)).toMatchObject({
+  it("carries unused days over up to the limit, once the year has ended", async () => {
+    // A year that has already ended: Amaka had 15 annual days and used none; the limit is 5.
+    const past = new Date().getUTCFullYear() - 1;
+    await asAdmin((db) =>
+      db.query(
+        "insert into public.leave_ledger (company_id, employee_id, leave_type_id, year, kind, days) values ($1, $2, $3, $4, 'grant', 15)",
+        [company.id, aId, annual, past - 1],
+      ),
+    );
+    expect(await balance(a.id, aId, annual, past)).toMatchObject({
       granted: 15,
       carried: 5,
       balance: 20,
     });
+    // The year 2099 hasn't ended, so nothing is carried into 2100 yet.
+    expect(await balance(a.id, aId, annual, Y + 1)).toMatchObject({ granted: 15, carried: 0 });
   });
 
   it("lets managers record leave and adjust balances with a reason, not their own", async () => {

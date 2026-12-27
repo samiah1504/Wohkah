@@ -97,7 +97,10 @@ test("a staff member asks for leave and the owner approves it", async ({ browser
 
   // The balance goes down by one day.
   await ready(page, `/w/${slug}/leave/balances?year=${day.slice(0, 4)}`);
-  await expect(page.getByRole("row", { name: /Ada Leave/ })).toContainText("14 of 15");
+  // One day taken: 14 of 15, or 19 of 20 when 5 unused days came over from a year that has ended.
+  await expect(page.getByRole("row", { name: /Ada Leave/ })).toContainText(
+    /\b(14 of 15|19 of 20)\b/,
+  );
   issues.push(...(await languageIssues(page)));
 
   await ready(staff, `/w/${slug}/attendance/leave`);

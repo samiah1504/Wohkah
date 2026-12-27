@@ -107,7 +107,13 @@ test("a staff member clocks in only at the work location, and the owner sees it"
   // At the shop.
   await phone.context().setGeolocation({ ...SHOP, accuracy: 12 });
   await phone.getByRole("button", { name: "Clock in" }).click();
-  await expect(phone.getByText(/Clocked in at \d\d:\d\d, Ikeja shop\./)).toBeVisible();
+  try {
+    await expect(phone.getByText(/Clocked in at \d\d:\d\d, Ikeja shop\./)).toBeVisible();
+  } catch (e) {
+    // Temporary diagnostic: show what the phone sees.
+    console.log("CLOCK-DIAG", await phone.getByRole("main").innerText());
+    throw e;
+  }
   await expect(phone.getByRole("button", { name: "Clock out" })).toBeVisible();
   await capture(phone, "attendance-clocked-in");
   issues.push(...(await languageIssues(phone)));
