@@ -16,7 +16,8 @@ describe("salary helpers", () => {
     expect(parseNaira("₦1,234.5")).toBe(123_450);
     expect(parseNaira("12345.67")).toBe(1_234_567);
     expect(parseNaira("0.1")).toBe(10);
-    for (const bad of ["", "0", "-5", "1.234", "abc", "1e5"]) expect(parseNaira(bad), bad).toBeNull();
+    for (const bad of ["", "0", "-5", "1.234", "abc", "1e5"])
+      expect(parseNaira(bad), bad).toBeNull();
   });
 
   it("formats kobo as naira", () => {
