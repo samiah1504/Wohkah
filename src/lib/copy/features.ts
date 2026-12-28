@@ -46,11 +46,11 @@ export const PRIMARY_FEATURES: MarketingFeature[] = [
     title: "Manage salaries",
     summary: "Calculate staff salaries, handle deductions and share salary slips.",
     points: [
-      "Allowances, deductions, loans and salary advances",
+      "Allowances, deductions and salary advances",
       "Review and approve before anything is final",
       "Salary slips staff can view on their phones",
     ],
-    available: false,
+    available: true,
     phase: 5,
   },
   {
@@ -171,6 +171,8 @@ export const AVAILABLE_NOW = [
   "Staff clock in and out on their phones, only at your approved work locations",
   "Work schedules, rosters, late arrivals and attendance corrections (Starter plan)",
   "Leave requests, approvals and leave balances",
+  "Staff salaries, monthly salary lists and payment records",
+  "Salary slips, bonuses, deductions and salary advances (Starter plan)",
   "Invite managers and staff, with roles that control what each person can see",
   "A record of every change made in your business account",
   "Two-step sign-in for extra security",

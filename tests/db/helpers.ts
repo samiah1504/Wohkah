@@ -170,6 +170,14 @@ export const SAMPLE_ROLES: Record<string, { name: string; permissions: string[] 
       "work_locations.manage",
     ],
   },
+  salary_clerk: {
+    name: "Salary Clerk",
+    permissions: ["staff.view", "salaries.view", "salaries.manage"],
+  },
+  salary_approver: {
+    name: "Salary Approver",
+    permissions: ["staff.view", "salaries.view", "salaries.approve"],
+  },
   accountant: {
     name: "Accountant",
     permissions: ["members.view", "subscription.view", "staff.view"],

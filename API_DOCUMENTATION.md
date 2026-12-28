@@ -18,6 +18,8 @@ accepts a company id or user id from the browser as a source of truth (ADR-0003)
 | `/w/[slug]/staff/export` | GET | `staff.export` | CSV of the staff list with the page's filters (`q`, `status`, `branch`). Job and contact fields only; cells quoted and formula-neutralised; `no-store` |
 | `/apply/[token]` | GET (page) | Public, no account | A job opening's application page (only while open). Applications go through the `applyForJob` action |
 | `/w/[slug]/attendance/export` | GET | `attendance.view` + plan feature `full_attendance` | CSV of attendance records between `from` and `to` (at most 93 days) for the staff the person may see; no coordinates; `no-store` |
+| `/w/[slug]/salaries/export` | GET | `salaries.view` + `full_salaries` | CSV of a locked month, line by line; `no-store` |
+| `/w/[slug]/salaries/payment-list` | GET | `salaries.manage` + `full_salaries` | CSV of names, bank details and amounts for paying from the business's own bank; `no-store` |
 | `/w/[slug]/staff/[id]/documents/[docId]` | GET | RLS (private-details access for that staff member, or the staff member) | Redirects to a 60-second signed download link created with the viewer's own session; 404 otherwise |
 
 ## 2. Server Actions
@@ -73,6 +75,8 @@ with zod and write with the user's Supabase client, so RLS applies.
 | attendance | `requestSwap`, `answerSwap`, `cancelSwap`, `requestCorrection`, `cancelCorrection` | the staff member | Own shifts and records only |
 | leave | `requestLeave`, `cancelLeave` | the staff member | Own leave only; managers with `leave.manage` may also cancel approved leave |
 | leave | `recordLeave`, `decideLeave`, `adjustBalance`, `saveLeaveType`, `setLeaveTypeArchived` | `leave.manage` | Not for one's own leave; checked again by the functions and RLS |
+| salaries | `setSalary`, `createRun`, `recalculateRun`, `deleteRun`, `recordPayment`, `voidPayment`, `addAdjustment`, `removeAdjustment`, `addAdvance`, `stopAdvance`, `saveSalaryItem`, `setSalaryItemArchived`, `saveSalarySettings` | `salaries.manage` | Plan features checked by the functions |
+| salaries | `approveRun`, `returnRun` | `salaries.approve` | Second approval by a different person when required (Growth) |
 | recruitment (public) | `prepareApplicationCv`, `applyForJob` | none (public link) | Rate-limited (`cv-upload:ip`, `apply:ip`, `apply:email`), consent and honeypot; calls `src/lib/applications` |
 
 ## 3. Database RPC functions (`public` schema)
@@ -103,6 +107,13 @@ with zod and write with the user's Supabase client, so RLS applies.
 | `adjust_leave_balance(p_employee, p_type, p_year, p_days, p_note)` | authenticated | DEFINER | Whole or half days with a reason |
 | `leave_balances(p_company, p_year)` | authenticated | DEFINER | Granted, carried, taken, adjusted, balance and pending per person and type the caller may see |
 | `leave_calendar(p_company, p_from, p_to)` | authenticated | DEFINER | Who is off (≤ 92 days): `leave.view`, or approved leave in the caller's own branch (names and dates only) |
+| `set_staff_salary(p_employee, p_from, p_lines, p_note) → uuid` | authenticated | DEFINER | Salary from a month: `[{item_id, amount_kobo}]`; not one's own |
+| `staff_salaries_for(p_company, p_period)` | authenticated | DEFINER | Salary lines in force in a month, for people the caller may see |
+| `create_salary_run(p_company, p_period, p_branch?)`, `recalculate_salary_run`, `delete_salary_run` | authenticated | DEFINER | Prepare a month (branch only on Growth; whole business or branches, not both) |
+| `approve_salary_run(p_run) → text`, `return_salary_run(p_run)` | authenticated | DEFINER | Lock, or wait for a second approver; send back |
+| `record_salary_payment(p_run, p_employee, p_paid_on, p_method, p_reference)`, `void_salary_payment(p_payment, p_reason)` | authenticated | DEFINER | Records of payments the business made |
+| `salary_payment_list(p_run)` | authenticated | DEFINER | Names, bank details and amounts for a locked run (Starter, `salaries.manage`) |
+| `add_salary_adjustment`, `remove_salary_adjustment`, `add_salary_advance`, `stop_salary_advance`, `salary_advances_for` | authenticated | DEFINER | Bonuses, one-off deductions and advances (Starter) |
 | `app.close_stale_attendance() → int` | service role / `pg_cron` | DEFINER | Closes records open for 20 hours as "didn't clock out" |
 | `app.send_due_reminders() → int` | service role / `pg_cron` | DEFINER | Writes due reminders into `notifications`, once each |
 

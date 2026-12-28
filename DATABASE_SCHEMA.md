@@ -251,6 +251,24 @@ balances are read, when someone asks for leave, and hourly by `app.refresh_leave
 `app.expected_day(employee, date, true)` treats approved full-day leave as not expected, so attendance
 doesn't count it as an absence.
 
+### Salaries (Phase 5 part, 2026-12-28)
+
+All money is `bigint` kobo.
+
+| Table | Notes |
+|---|---|
+| `salary_items` | Pay items per business: name, kind earning/deduction, `statutory` (paye/pension/nhf marker for business-entered amounts), archived. Six are created for every business |
+| `staff_salaries` / `staff_salary_lines` | A person's monthly salary from a month on (`effective_from`, first of month, unique per person); one amount per pay item |
+| `salary_settings` | Pay day; Growth: two approvals, unpaid-leave deduction, deduction per late arrival |
+| `salary_adjustments` | One-off bonus or deduction for a person and month; `run_id` set once a locked run includes it |
+| `salary_advances` | Amount, monthly repayment, first month, status active/repaid/stopped; repaid = sum of advance lines in locked runs |
+| `salary_runs` | A month for the whole business or one branch (Growth); draft → awaiting_second_approval → locked; totals |
+| `salary_run_staff` / `salary_run_lines` | Snapshot per person and line (source salary/adjustment/advance/unpaid_leave/lateness, explanation). Immutable once the run is locked |
+| `salary_payments` | One active record per person per locked run: amount (take-home), date, method, reference; voided with a reason, never deleted |
+
+Rounding: a daily rate (monthly pay ÷ the person's working days that month) and each deduction made
+from it are rounded to the nearest kobo once per line.
+
 ## 4. Later-phase inventory (designed when each phase starts)
 
 | Phase | Tables |

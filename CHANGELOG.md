@@ -5,6 +5,30 @@ All notable changes to WOHKAH are documented here. The format follows
 
 ## [Unreleased]
 
+### Salaries (Phase 5 part, 2026-12-28)
+
+#### Added
+- Every plan: pay items (basic salary, housing and transport allowances, and PAYE, pension and NHF
+  as amounts the business enters), each staff member's monthly salary from a chosen month, the
+  monthly salary bill, preparing and approving a month's salaries (locked once approved), and
+  recording each payment the business makes (date, method, reference). Staff see their payments.
+- Starter plan and above: one-off bonuses and deductions, salary advances repaid from salary each
+  month, salary slips in the staff portal (print or save as PDF), salary reports by month, and
+  downloads of the month's salaries and a payment list with bank details for the business's own bank.
+- Growth plan and above: salaries prepared branch by branch, deductions for approved unpaid leave and
+  for late arrivals (optional), comparing take-home pay between two months, and an optional second
+  approver.
+- Separate access for preparing salaries and approving them; Owner has both by default.
+
+#### Changed
+- Salaries are now available on the pricing page, with plan labels that describe what each plan
+  includes. "Loans" was removed from the salaries feature description (salary advances are built).
+- Settings: Salaries tab for pay items and salary settings.
+
+#### Not included yet
+- WOHKAH doesn't calculate PAYE, pension or NHF. That needs figures confirmed by a payroll
+  professional (ADR-0004).
+
 ### Leave (Phase 5 part, 2026-12-27)
 
 #### Added

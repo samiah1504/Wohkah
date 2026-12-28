@@ -28,6 +28,8 @@ export const PERMISSIONS = [
   "contracts.sign",
   "job_descriptions.manage",
   "salaries.view",
+  "salaries.manage",
+  "salaries.approve",
   "recruitment.manage",
   "attendance.view",
   "attendance.manage",

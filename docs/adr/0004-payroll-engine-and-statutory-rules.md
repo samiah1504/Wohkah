@@ -30,6 +30,13 @@ Nigerian statutory rules change: personal income tax was reformed by the Nigeria
    or tax professional** before commercial launch. Until then, Nigeria rule data stays marked
    `unverified` and the UI shows a warning.
 
+## Interim (2026-12-28)
+Salaries shipped without the statutory engine. PAYE, pension and NHF are pay items whose amounts each
+business enters per person (`salary_items.statutory` marks them); slips say WOHKAH doesn't calculate
+them. Runs already snapshot every line with an explanation and lock immutably, so the engine can be
+added as another line source (`source = 'statutory'`, with `rule_version_id`) without changing locked
+history. Golden-file tests and the professional sign-off remain launch blockers for calculated tax.
+
 ## Consequences
 - Rule updates need no deploy. They do need an approval workflow (platform admin).
 - More up-front design, but this is the only defensible approach for financial accuracy.

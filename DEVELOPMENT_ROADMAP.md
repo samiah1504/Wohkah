@@ -133,7 +133,16 @@ locked runs are immutable (test), and approvals update leave balances correctly.
 **Status (2026-12-27):** leave is built (types, ledger balances with year-start grants, a share for
 mid-year starters and carry-over, requests with one approver, manager-recorded leave, cancellations,
 adjustments, who's off and team availability, and attendance treating approved leave as not
-expected). Salaries are next; the statutory rules wait for professional-verified figures.
+expected).
+
+**Status (2026-12-28):** salaries are built: pay items, effective-dated salaries, runs (prepare →
+check → approve → lock, with an optional second approver on Growth), snapshots with explanations,
+immutable locked runs, payment records separate from approval, bonuses, one-off deductions,
+advances, salary slips (printable), reports, CSV downloads, branch runs and unpaid-leave and
+lateness deductions. Not built: the statutory rules engine and golden-file scenarios (PAYE, pension
+and NHF are business-entered amounts until a payroll professional confirms the rules), PDF files
+generated on the server (slips print to PDF from the browser), and reversals of locked runs
+(corrections go into the next month as bonuses or deductions).
 
 ## Phase 6 — Tasks, messaging, meetings
 Projects, tasks (assignees, subtasks, checklists, dependencies, approvals, attachments, comments) and

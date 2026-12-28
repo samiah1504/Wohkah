@@ -2751,6 +2751,432 @@ export type Database = {
           },
         ];
       };
+      salary_adjustments: {
+        Row: {
+          amount_kobo: number;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          employee_id: string;
+          id: string;
+          kind: string;
+          label: string;
+          note: string | null;
+          period: string;
+          run_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_kobo: number;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id: string;
+          id?: string;
+          kind: string;
+          label: string;
+          note?: string | null;
+          period: string;
+          run_id?: string | null;
+        };
+        Update: {
+          amount_kobo?: number;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id?: string;
+          id?: string;
+          kind?: string;
+          label?: string;
+          note?: string | null;
+          period?: string;
+          run_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salary_adjustments_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      salary_advances: {
+        Row: {
+          amount_kobo: number;
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          employee_id: string;
+          first_period: string;
+          given_on: string;
+          id: string;
+          monthly_kobo: number;
+          note: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_kobo: number;
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id: string;
+          first_period: string;
+          given_on: string;
+          id?: string;
+          monthly_kobo: number;
+          note?: string | null;
+          status?: string;
+        };
+        Update: {
+          amount_kobo?: number;
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          employee_id?: string;
+          first_period?: string;
+          given_on?: string;
+          id?: string;
+          monthly_kobo?: number;
+          note?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salary_advances_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      salary_items: {
+        Row: {
+          archived_at: string | null;
+          company_id: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          name: string;
+          sort_order: number;
+          statutory: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          company_id: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          name: string;
+          sort_order?: number;
+          statutory?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          company_id?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          name?: string;
+          sort_order?: number;
+          statutory?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salary_items_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      salary_payments: {
+        Row: {
+          amount_kobo: number;
+          company_id: string;
+          employee_id: string;
+          id: string;
+          method: string;
+          paid_on: string;
+          recorded_at: string;
+          recorded_by: string | null;
+          reference: string | null;
+          run_id: string;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_kobo: number;
+          company_id: string;
+          employee_id: string;
+          id?: string;
+          method: string;
+          paid_on: string;
+          recorded_at?: string;
+          recorded_by?: string | null;
+          reference?: string | null;
+          run_id: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+        };
+        Update: {
+          amount_kobo?: number;
+          company_id?: string;
+          employee_id?: string;
+          id?: string;
+          method?: string;
+          paid_on?: string;
+          recorded_at?: string;
+          recorded_by?: string | null;
+          reference?: string | null;
+          run_id?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salary_payments_company_id_run_id_fkey";
+            columns: ["company_id", "run_id"];
+            isOneToOne: false;
+            referencedRelation: "salary_runs";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "salary_payments_run_id_employee_id_fkey";
+            columns: ["run_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "salary_run_staff";
+            referencedColumns: ["run_id", "employee_id"];
+          },
+        ];
+      };
+      salary_run_lines: {
+        Row: {
+          amount_kobo: number;
+          company_id: string;
+          employee_id: string;
+          explanation: string;
+          id: number;
+          kind: string;
+          label: string;
+          run_id: string;
+          sort_order: number;
+          source: string;
+          source_id: string | null;
+          statutory: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_kobo: number;
+          company_id: string;
+          employee_id: string;
+          explanation: string;
+          id?: never;
+          kind: string;
+          label: string;
+          run_id: string;
+          sort_order?: number;
+          source: string;
+          source_id?: string | null;
+          statutory?: string | null;
+        };
+        Update: {
+          amount_kobo?: number;
+          company_id?: string;
+          employee_id?: string;
+          explanation?: string;
+          id?: never;
+          kind?: string;
+          label?: string;
+          run_id?: string;
+          sort_order?: number;
+          source?: string;
+          source_id?: string | null;
+          statutory?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salary_run_lines_run_id_employee_id_fkey";
+            columns: ["run_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "salary_run_staff";
+            referencedColumns: ["run_id", "employee_id"];
+          },
+        ];
+      };
+      salary_run_staff: {
+        Row: {
+          branch_id: string | null;
+          company_id: string;
+          deductions_kobo: number;
+          employee_id: string;
+          full_name: string;
+          gross_kobo: number;
+          job_title: string | null;
+          net_kobo: number;
+          run_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_id?: string | null;
+          company_id: string;
+          deductions_kobo: number;
+          employee_id: string;
+          full_name: string;
+          gross_kobo: number;
+          job_title?: string | null;
+          net_kobo: number;
+          run_id: string;
+        };
+        Update: {
+          branch_id?: string | null;
+          company_id?: string;
+          deductions_kobo?: number;
+          employee_id?: string;
+          full_name?: string;
+          gross_kobo?: number;
+          job_title?: string | null;
+          net_kobo?: number;
+          run_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salary_run_staff_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "salary_run_staff_company_id_run_id_fkey";
+            columns: ["company_id", "run_id"];
+            isOneToOne: false;
+            referencedRelation: "salary_runs";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      salary_runs: {
+        Row: {
+          branch_id: string | null;
+          calculated_at: string | null;
+          company_id: string;
+          created_at: string;
+          deductions_kobo: number;
+          first_approved_at: string | null;
+          first_approved_by: string | null;
+          gross_kobo: number;
+          id: string;
+          locked_at: string | null;
+          locked_by: string | null;
+          net_kobo: number;
+          period: string;
+          prepared_by: string | null;
+          staff_count: number;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          branch_id?: string | null;
+          calculated_at?: string | null;
+          company_id: string;
+          created_at?: string;
+          deductions_kobo?: number;
+          first_approved_at?: string | null;
+          first_approved_by?: string | null;
+          gross_kobo?: number;
+          id?: string;
+          locked_at?: string | null;
+          locked_by?: string | null;
+          net_kobo?: number;
+          period: string;
+          prepared_by?: string | null;
+          staff_count?: number;
+          status?: string;
+        };
+        Update: {
+          branch_id?: string | null;
+          calculated_at?: string | null;
+          company_id?: string;
+          created_at?: string;
+          deductions_kobo?: number;
+          first_approved_at?: string | null;
+          first_approved_by?: string | null;
+          gross_kobo?: number;
+          id?: string;
+          locked_at?: string | null;
+          locked_by?: string | null;
+          net_kobo?: number;
+          period?: string;
+          prepared_by?: string | null;
+          staff_count?: number;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salary_runs_company_id_branch_id_fkey";
+            columns: ["company_id", "branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "salary_runs_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      salary_settings: {
+        Row: {
+          company_id: string;
+          deduct_unpaid_leave: boolean;
+          lateness_deduction_kobo: number;
+          pay_day: number | null;
+          require_second_approval: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          deduct_unpaid_leave?: boolean;
+          lateness_deduction_kobo?: number;
+          pay_day?: number | null;
+          require_second_approval?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          company_id?: string;
+          deduct_unpaid_leave?: boolean;
+          lateness_deduction_kobo?: number;
+          pay_day?: number | null;
+          require_second_approval?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "salary_settings_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: true;
+            referencedRelation: "companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       setup_template_items: {
         Row: {
           company_id: string;
@@ -2992,6 +3418,82 @@ export type Database = {
             columns: ["company_id", "location_id"];
             isOneToOne: false;
             referencedRelation: "work_locations";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      staff_salaries: {
+        Row: {
+          company_id: string;
+          created_at: string;
+          created_by: string | null;
+          effective_from: string;
+          employee_id: string;
+          id: string;
+          note: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          company_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          effective_from: string;
+          employee_id: string;
+          id?: string;
+          note?: string | null;
+        };
+        Update: {
+          company_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          effective_from?: string;
+          employee_id?: string;
+          id?: string;
+          note?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_salaries_company_id_employee_id_fkey";
+            columns: ["company_id", "employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employees";
+            referencedColumns: ["company_id", "id"];
+          },
+        ];
+      };
+      staff_salary_lines: {
+        Row: {
+          amount_kobo: number;
+          company_id: string;
+          item_id: string;
+          salary_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_kobo: number;
+          company_id: string;
+          item_id: string;
+          salary_id: string;
+        };
+        Update: {
+          amount_kobo?: number;
+          company_id?: string;
+          item_id?: string;
+          salary_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "staff_salary_lines_company_id_item_id_fkey";
+            columns: ["company_id", "item_id"];
+            isOneToOne: false;
+            referencedRelation: "salary_items";
+            referencedColumns: ["company_id", "id"];
+          },
+          {
+            foreignKeyName: "staff_salary_lines_company_id_salary_id_fkey";
+            columns: ["company_id", "salary_id"];
+            isOneToOne: false;
+            referencedRelation: "staff_salaries";
             referencedColumns: ["company_id", "id"];
           },
         ];
@@ -3558,6 +4060,28 @@ export type Database = {
         Args: { p_user_agent?: string; p_version: string };
         Returns: undefined;
       };
+      add_salary_adjustment: {
+        Args: {
+          p_amount_kobo: number;
+          p_employee: string;
+          p_kind: string;
+          p_label: string;
+          p_note: string;
+          p_period: string;
+        };
+        Returns: string;
+      };
+      add_salary_advance: {
+        Args: {
+          p_amount_kobo: number;
+          p_employee: string;
+          p_first_period: string;
+          p_given_on: string;
+          p_monthly_kobo: number;
+          p_note: string;
+        };
+        Returns: string;
+      };
       adjust_leave_balance: {
         Args: {
           p_days: number;
@@ -3580,6 +4104,7 @@ export type Database = {
         };
         Returns: string;
       };
+      approve_salary_run: { Args: { p_run: string }; Returns: string };
       assign_form: {
         Args: { p_due?: string; p_employees: string[]; p_form: string };
         Returns: number;
@@ -3644,6 +4169,10 @@ export type Database = {
         };
         Returns: string;
       };
+      create_salary_run: {
+        Args: { p_branch: string; p_company: string; p_period: string };
+        Returns: string;
+      };
       decide_attendance_correction: {
         Args: { p_approve: boolean; p_id: string; p_note: string };
         Returns: undefined;
@@ -3653,6 +4182,7 @@ export type Database = {
         Returns: undefined;
       };
       decide_shift_swap: { Args: { p_approve: boolean; p_request: string }; Returns: undefined };
+      delete_salary_run: { Args: { p_run: string }; Returns: undefined };
       expected_days: {
         Args: { p_company: string; p_from: string; p_to: string };
         Returns: {
@@ -3727,6 +4257,7 @@ export type Database = {
         }[];
       };
       reactivate_staff: { Args: { p_company: string; p_ids: string[] }; Returns: number };
+      recalculate_salary_run: { Args: { p_run: string }; Returns: undefined };
       record_attendance_manually: {
         Args: { p_date: string; p_employee: string; p_in: string; p_note: string; p_out: string };
         Returns: string;
@@ -3764,8 +4295,19 @@ export type Database = {
         };
         Returns: string;
       };
+      record_salary_payment: {
+        Args: {
+          p_employee: string;
+          p_method: string;
+          p_paid_on: string;
+          p_reference: string;
+          p_run: string;
+        };
+        Returns: string;
+      };
       refresh_subscription: { Args: { p_company: string }; Returns: undefined };
       refresh_workspace_subscription: { Args: { p_slug: string }; Returns: undefined };
+      remove_salary_adjustment: { Args: { p_adjustment: string }; Returns: undefined };
       request_attendance_correction: {
         Args: { p_company: string; p_date: string; p_in: string; p_out: string; p_reason: string };
         Returns: string;
@@ -3785,9 +4327,36 @@ export type Database = {
         Args: { p_colleague: string; p_colleague_shift: string; p_reason: string; p_shift: string };
         Returns: string;
       };
+      return_salary_run: { Args: { p_run: string }; Returns: undefined };
       review_form_response: {
         Args: { p_approve: boolean; p_assignment: string; p_note?: string };
         Returns: undefined;
+      };
+      salary_advances_for: {
+        Args: { p_company: string };
+        Returns: {
+          amount_kobo: number;
+          employee_id: string;
+          first_period: string;
+          given_on: string;
+          id: string;
+          monthly_kobo: number;
+          note: string;
+          repaid_kobo: number;
+          status: string;
+        }[];
+      };
+      salary_payment_list: {
+        Args: { p_run: string };
+        Returns: {
+          bank_account_name: string;
+          bank_account_number: string;
+          bank_name: string;
+          employee_id: string;
+          full_name: string;
+          net_kobo: number;
+          paid: boolean;
+        }[];
       };
       schedule_interview: {
         Args: {
@@ -3816,11 +4385,26 @@ export type Database = {
         };
         Returns: undefined;
       };
+      set_staff_salary: {
+        Args: { p_employee: string; p_from: string; p_lines: Json; p_note: string };
+        Returns: string;
+      };
+      staff_salaries_for: {
+        Args: { p_company: string; p_period: string };
+        Returns: {
+          amount_kobo: number;
+          effective_from: string;
+          employee_id: string;
+          item_id: string;
+          salary_id: string;
+        }[];
+      };
       start_staff_setup: {
         Args: { p_employee: string; p_start_date: string; p_template: string; p_title?: string };
         Returns: string;
       };
       start_trial: { Args: { p_company: string; p_plan_code: string }; Returns: string };
+      stop_salary_advance: { Args: { p_advance: string }; Returns: undefined };
       submit_application: {
         Args: {
           p_cover_letter: string;
@@ -3860,6 +4444,7 @@ export type Database = {
           reason: string;
         }[];
       };
+      void_salary_payment: { Args: { p_payment: string; p_reason: string }; Returns: undefined };
       workspace_allowances: { Args: { p_company: string }; Returns: Json };
       workspace_context: { Args: { p_slug: string }; Returns: Json };
       workspace_member_directory: {

@@ -69,6 +69,31 @@ export function userMessageFor(
   }
 
   const known: Record<string, string> = {
+    salary_not_found: "That salary record isn't available.",
+    own_salary: "You can't set or change your own salary. Ask another person with salary access.",
+    salary_lines_invalid: "Check the amounts: each must be more than ₦0.",
+    salary_needs_earning: "Add at least one amount paid to the staff member, such as basic salary.",
+    salary_period_invalid: "Choose a month no more than two months ahead.",
+    salary_run_exists:
+      "Salaries for that month are already being prepared. Open them from the month list.",
+    salary_run_not_draft: "These salaries are approved, so they can't be recalculated.",
+    salary_run_locked: "These salaries are approved and locked, so they can't be changed.",
+    salary_run_empty:
+      "Nobody in this list has a salary yet. Set salaries first, then prepare the month again.",
+    salary_negative_net:
+      "Someone's deductions are more than their pay. Check their salary, deductions and advances.",
+    salary_second_approver: "A different person must give the second approval.",
+    salary_run_not_waiting: "These salaries aren't waiting for a second approval.",
+    salary_run_not_locked: "Approve the month's salaries before recording payments.",
+    salary_payment_invalid: "Check the payment date and method.",
+    salary_already_paid: "This salary is already recorded as paid.",
+    salary_payment_voided: "That payment record was already removed.",
+    salary_reason_required: "Say why you're removing this payment record.",
+    salary_adjustment_invalid: "Enter a description and an amount more than ₦0.",
+    salary_month_locked: "That month's salaries are already approved and locked.",
+    salary_advance_invalid:
+      "The monthly repayment must be more than ₦0 and no more than the advance.",
+    salary_advance_not_active: "This advance is no longer being repaid.",
     leave_type_not_found: "That type of leave isn't available. Choose another.",
     leave_dates_invalid: "Check the dates: the last day can't be before the first.",
     leave_crosses_year:
@@ -131,6 +156,11 @@ export function userMessageFor(
     "Use Hire to hire": "Use the Hire button to hire an applicant.",
     applicants_one_per_email: "Someone with this email address has already applied for this job.",
     "feature_not_in_plan:leave_requests": "Leave isn't available on your plan.",
+    "feature_not_in_plan:basic_salaries": "Salaries aren't available on your plan.",
+    "feature_not_in_plan:full_salaries":
+      "Bonuses, deductions and the payment list are on the Starter plan and above.",
+    "feature_not_in_plan:salary_advances": "Salary advances are on the Starter plan and above.",
+    "feature_not_in_plan:advanced_salaries": "Salaries by branch are on the Growth plan and above.",
     "feature_not_in_plan:full_attendance":
       "Work schedules, breaks and corrections are available on the Starter plan and above. Upgrade from Settings → Subscription.",
     "feature_not_in_plan:recruitment":

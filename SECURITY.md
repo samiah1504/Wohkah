@@ -147,6 +147,24 @@ unreferenced; a cleanup job is planned with the reminders work.
 - Reads: own requests and balance, or `leave.view` for the person's branch. Colleagues in the same
   branch see only names and dates of approved leave (`leave_calendar`), never the type or reason.
 
+### Salaries (Phase 5 part, 2026-12-28)
+
+- Permissions: `salaries.view` (see salaries, runs, payments and slips), `salaries.manage` (set
+  salaries, prepare runs, bonuses, deductions, advances, record payments, the bank payment list) and
+  `salaries.approve` (approve and lock). All sensitive; Owner only by default; checked per branch.
+  Nobody sets or changes their own salary, bonuses or advances.
+- Every calculation happens in the database (`app.calculate_salary_run`, SECURITY DEFINER) in integer
+  kobo; the browser never sends a total. Each run stores a snapshot of every line with an explanation,
+  and a trigger makes locked runs, their staff rows and lines immutable, even for the service role.
+- Runs, lines, payments, adjustments and advances have no client write grants; only pay items and
+  salary settings are written directly, under RLS.
+- Staff read only their own lines in locked runs (Starter and above) and their own payments.
+- The payment list (`salary_payment_list`) returns bank details from `employee_private` to people with
+  `salaries.manage` for the run's scope, so they can pay from their own bank. WOHKAH never sends money;
+  payments are records, and removing one keeps it with a reason.
+- PAYE, pension and NHF are not calculated: they are business-entered amounts, labelled as such on
+  slips. ADR-0004's rules engine needs professional-verified figures and sign-off before launch.
+
 ## 1. Threat model (top concerns)
 
 | Threat | Control |

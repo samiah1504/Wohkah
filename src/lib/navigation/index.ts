@@ -477,6 +477,16 @@ export function navigationFor(ctx: NavContext): NavSection[] {
     ),
     item(
       {
+        key: "salary-settings",
+        label: "Salary settings",
+        description: "Pay items, pay day and salary approvals.",
+        href: `${base}/settings/salaries`,
+        group: "Company",
+      },
+      { allowed: can("salaries.manage"), live: featureLive("salaries") },
+    ),
+    item(
+      {
         key: "leave-types",
         label: "Leave types",
         description: "Types of leave, days each year and carry-over.",
