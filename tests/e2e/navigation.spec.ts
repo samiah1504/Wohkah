@@ -200,7 +200,7 @@ test("a manager without salary access never sees Salary Management, and staff ge
   await capture(staffPhone, "home-staff-phone");
   await bar.getByRole("link", { name: "Salary" }).click();
   await expect(staffPhone.getByRole("heading", { name: "My Salary" })).toBeVisible();
-  await expect(staffPhone.getByText("Coming soon").first()).toBeVisible();
+  await expect(staffPhone.getByRole("link", { name: /My salary slips/ }).first()).toBeVisible();
   for (const path of ["people", "settings", "documents"]) {
     await staffPhone.goto(`/w/${slug}/${path}`);
     await expect(staffPhone.getByText("You don't have access to this page")).toBeVisible();

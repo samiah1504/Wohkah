@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import { toast } from "sonner";
 import { Field, Input, NativeSelect } from "@/components/ui/form-controls";
 import { FormMessage, SubmitButton, errorProps, useSuccessToast } from "@/components/forms";
-import { initialFormState } from "@/lib/forms";
+import { initialFormState, type FormState } from "@/lib/forms";
 import { createRun, saveSalarySettings } from "../server/actions";
 
 export function PrepareRunForm({
@@ -18,8 +19,12 @@ export function PrepareRunForm({
   branches: { id: string; name: string }[];
   wholeBusiness: boolean;
 }) {
-  const [state, action] = useActionState(createRun, initialFormState);
-  useSuccessToast(state);
+  // Toast as soon as the action returns: on success this form is replaced by the prepared salaries.
+  const [state, action] = useActionState(async (prev: FormState, data: FormData) => {
+    const result = await createRun(prev, data);
+    if (result.status === "success" && result.message) toast.success(result.message);
+    return result;
+  }, initialFormState);
   return (
     <form action={action} className="grid gap-3" noValidate>
       <input type="hidden" name="slug" value={slug} />
